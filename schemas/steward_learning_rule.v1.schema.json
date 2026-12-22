@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gts.example/schemas/steward_learning_rule.v1.schema.json",
+  "title": "Steward Learning Rule v1",
+  "description": "A ratified or staged Steward learning rule derived from an operator-reviewed proposal. Closed schema: no additional properties are permitted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "learning_id",
+    "kind",
+    "summary",
+    "status",
+    "inference",
+    "contested",
+    "istl_tag",
+    "actor_class",
+    "human_turns",
+    "created_at"
+  ],
+  "properties": {
+    "learning_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    },
+    "kind": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "status": {
+      "type": "string",
+      "enum": ["staged", "ratified", "rejected"]
+    },
+    "inference": {
+      "type": "boolean"
+    },
+    "contested": {
+      "type": "boolean"
+    },
+    "source": {
+      "type": ["string", "null"],
+      "maxLength": 512
+    },
+    "istl_tag": {
+      "type": "string",
+      "enum": ["PROPOSED", "EVIDENCED", "VERIFIED", "CONTESTED", "UNKNOWN"]
+    },
+    "actor_class": {
+      "type": "string",
+      "enum": ["HUMAN_OPERATOR", "LLM_SCRIBE", "SYSTEM"]
+    },
+    "human_turns": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "superseded_by_rule_id": {
+      "type": ["string", "null"],
+      "maxLength": 128
+    },
+    "ratified_by": {
+      "type": ["string", "null"],
+      "maxLength": 128
+    },
+    "ratified_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "if": {
+    "properties": {
+      "actor_class": { "const": "LLM_SCRIBE" }
+    },
+    "required": ["actor_class"]
+  },
+  "then": {
+      "allOf": [
+          {
+              "not": {
+                  "anyOf": [
+                      {
+                          "properties": {
+                              "istl_tag": { "const": "VERIFIED" }
+                          },
+                          "required": ["istl_tag"]
+                      },
+                      {
+                          "properties": {
+                              "superseded_by_rule_id": { "type": "string", "minLength": 1 }
+                          },
+                          "required": ["superseded_by_rule_id"]
+                      }
+                  ]
+              }
+          },
+          {
+              "if": {
+                  "properties": { "status": { "const": "ratified" } },
+                  "required": ["status"]
+              },
+              "then": { "properties": { "human_turns": { "minimum": 20 } } }
+          }
+      ]
+    }
+}

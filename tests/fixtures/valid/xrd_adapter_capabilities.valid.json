@@ -1,0 +1,13 @@
+{
+  "schema_version": "psi.xrd.adapter_capabilities/v1.0",
+  "adapter_id": "brain.local.ollama",
+  "adapter_kind": "brain",
+  "supports_kv_salt": true,
+  "supports_prefix_cache": true,
+  "strict_role_alternation": true,
+  "supports_tool_tombstones": true,
+  "enforces_ro_mounts": true,
+  "enforces_net_unshare": true,
+  "enforces_sha256_pins": true,
+  "on_lattice_violation": "LOCAL_POLICY_DENIED"
+}

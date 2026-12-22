@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: 2026 Guild Technology Solutions
+# SPDX-License-Identifier: Apache-2.0
+[build-system]
+requires = ["setuptools>=77,<81"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gts-psi"
+version = "0.1.0"
+description = "Tier 1A Apache-2.0 XCP/DSSE schemas, schema loader, and security-profile validator"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Guild Technology Solutions" }]
+dependencies = []
+
+[tool.setuptools]
+packages = ["gts_psi"]
+package-data = { gts_psi = ["schemas/*.json"] }
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-config --strict-markers"
+testpaths = ["tests"]

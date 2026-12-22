@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guildtechnologysolutions.com/schemas/psi/xrd_context_mask.v1.schema.json",
+  "title": "PSI Xrd Session Context Mask v1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "mask_id",
+    "operation_id",
+    "org_scope_id",
+    "token_budgets",
+    "filesystem_mounts",
+    "graph_scope",
+    "rule_domains"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "psi.xrd.context_mask/v1.0"
+    },
+    "mask_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "operation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "org_scope_id": {
+      "type": "string",
+      "minLength": 1,
+      "default": "local"
+    },
+    "token_budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tier0_max",
+        "tier2_max",
+        "hard_ceiling"
+      ],
+      "properties": {
+        "tier0_max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 400,
+          "default": 400
+        },
+        "tier1_max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600,
+          "default": 600
+        },
+        "tier2_max": {
+          "type": "integer",
+          "minimum": 256,
+          "maximum": 8000,
+          "default": 4000
+        },
+        "hard_ceiling": {
+          "type": "integer",
+          "minimum": 512,
+          "maximum": 8000,
+          "default": 4096
+        },
+        "gate_d_override": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "if": {
+        "not": {
+          "properties": {
+            "gate_d_override": {
+              "const": true
+            }
+          },
+          "required": [
+            "gate_d_override"
+          ]
+        }
+      },
+      "then": {
+        "properties": {
+          "tier2_max": {
+            "maximum": 4000
+          },
+          "hard_ceiling": {
+            "maximum": 4096
+          }
+        }
+      }
+    },
+    "filesystem_mounts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "host_path",
+          "mount_path",
+          "mode",
+          "glob_excludes"
+        ],
+        "properties": {
+          "host_path": {
+            "type": "string",
+            "pattern": "^/.+$",
+            "not": {
+              "anyOf": [
+                {
+                  "pattern": "(^|/)\\.\\.(/|$)"
+                },
+                {
+                  "pattern": "(^|/)(F02|F05|F07|F08|native|Hikari-Hermes-Pilot)(/|$)"
+                },
+                {
+                  "pattern": "(^|/)\\.(ssh|gnupg)(/|$)"
+                }
+              ]
+            }
+          },
+          "mount_path": {
+            "type": "string",
+            "pattern": "^/.+$",
+            "not": {
+              "pattern": "(^|/)\\.\\.(/|$)"
+            }
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "RO",
+              "RW"
+            ]
+          },
+          "glob_excludes": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "graph_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allowed_source_brains",
+        "max_hop_depth",
+        "allowed_relation_types",
+        "exclude_superseded"
+      ],
+      "properties": {
+        "allowed_source_brains": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "obsidian",
+              "xrd",
+              "llm"
+            ]
+          }
+        },
+        "max_hop_depth": {
+          "type": "integer",
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "allowed_relation_types": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "blocks",
+              "extends",
+              "governed_by",
+              "restricts",
+              "triggers",
+              "validates",
+              "wikilink",
+              "promoted_discovery"
+            ]
+          }
+        },
+        "exclude_superseded": {
+          "const": true
+        }
+      }
+    },
+    "rule_domains": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

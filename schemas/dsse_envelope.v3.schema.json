@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guildtechnologysolutions.com/schemas/psi/dsse_envelope.v3.schema.json",
+  "title": "PSI DSSE Monotonic Epoch Envelope v3.0 (DEV-CORE-01)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "monotonic_epoch",
+    "alg",
+    "cipher_suite",
+    "payload_type",
+    "payload_b64",
+    "signatures"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "gts.psi.dsse_envelope/v3.0"
+    },
+    "monotonic_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "alg": {
+      "type": "string",
+      "enum": [
+        "ssh-ed25519+ml-dsa-65",
+        "ssh-ed25519+slh-dsa-128s",
+        "ssh-ed25519+ml-dsa-87"
+      ]
+    },
+    "cipher_suite": {
+      "type": "string",
+      "enum": [
+        "hybrid-mlkem768-x25519-mldsa65-sha256",
+        "hybrid-mlkem768-x25519-slhdsa128s-sha256",
+        "hybrid-mlkem1024-x448-mldsa87-sha512"
+      ]
+    },
+    "payload_type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "payload_b64": {
+      "type": "string",
+      "minLength": 1
+    },
+    "signatures": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 4,
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "required": ["sig_role"],
+            "properties": {"sig_role": {"const": "classical_ssh"}}
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["sig_role"],
+            "properties": {"sig_role": {"const": "pq_hybrid"}}
+          }
+        }
+      ],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key_id", "alg", "cipher_suite", "sig_role", "sig"],
+        "properties": {
+          "key_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "alg": {
+            "type": "string",
+            "enum": [
+              "ssh-ed25519",
+              "ml-dsa-65",
+              "ml-dsa-87",
+              "slh-dsa-128s",
+              "slh-dsa-256s"
+            ]
+          },
+          "cipher_suite": {
+            "type": "string",
+            "enum": [
+              "hybrid-mlkem768-x25519-mldsa65-sha256",
+              "hybrid-mlkem768-x25519-slhdsa128s-sha256",
+              "hybrid-mlkem1024-x448-mldsa87-sha512"
+            ]
+          },
+          "sig_role": {
+            "type": "string",
+            "enum": ["classical_ssh", "pq_hybrid"]
+          },
+          "sig": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

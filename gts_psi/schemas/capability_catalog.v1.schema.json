@@ -1,0 +1,261 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guildtechnologysolutions.com/schemas/psi/capability_catalog.v1.schema.json",
+  "title": "PSI Capability & Agent Bill of Materials (AgBOM) Catalog v1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "catalog_id",
+    "updated_at_utc",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "psi.capability_catalog/v1.0"
+    },
+    "catalog_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "updated_at_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "entry_id",
+          "kind",
+          "provider",
+          "capability_uri",
+          "license_spdx",
+          "ip_tier",
+          "isolation_boundary",
+          "training_eligible",
+          "sha256_digest",
+          "bundled_in_gts_release",
+          "default_enabled"
+        ],
+        "properties": {
+          "entry_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "brain",
+              "harness",
+              "mcp_tool",
+              "voice_service"
+            ]
+          },
+          "provider": {
+            "type": "string",
+            "minLength": 1
+          },
+          "harness_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "server_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "capability_uri": {
+            "type": "string",
+            "minLength": 1
+          },
+          "license_spdx": {
+            "type": "string",
+            "minLength": 2
+          },
+          "ip_tier": {
+            "type": "string",
+            "enum": [
+              "TIER_1A_OPEN_CONTRACT",
+              "TIER_1B_SOURCE_AVAILABLE",
+              "TIER_2_GTS_PROPRIETARY",
+              "TIER_3_QUARANTINED"
+            ]
+          },
+          "isolation_boundary": {
+            "type": "string",
+            "enum": [
+              "in_process",
+              "out_of_process_http_ws",
+              "out_of_process_mcp_stdio",
+              "out_of_process_cli_argv"
+            ]
+          },
+          "training_eligible": {
+            "type": "boolean"
+          },
+          "sha256_digest": {
+            "type": "string",
+            "pattern": "^(sha256:)?[0-9a-f]{64}$"
+          },
+          "bundled_in_gts_release": {
+            "type": "boolean"
+          },
+          "default_enabled": {
+            "type": "boolean"
+          },
+          "endpoint": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "host",
+              "port",
+              "protocol"
+            ],
+            "properties": {
+              "host": {
+                "type": "string",
+                "minLength": 1,
+                "not": {
+                  "enum": [
+                    "0.0.0.0",
+                    "*",
+                    "::"
+                  ]
+                }
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              "protocol": {
+                "type": "string",
+                "enum": [
+                  "http",
+                  "https",
+                  "ws",
+                  "wss",
+                  "tcp",
+                  "uds"
+                ]
+              }
+            }
+          },
+          "notes": {
+            "type": "string"
+          },
+          "blast_tier": {
+            "type": "string",
+            "enum": [
+              "TIER_0_LOCAL_ONLY",
+              "TIER_1_WORKTREE_SCOPED",
+              "TIER_2_SERVICE_SCOPED",
+              "TIER_3_EXTERNAL_CONSEQUENCE"
+            ]
+          },
+          "external_consequence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "allow_llm_override": {
+            "const": false
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "ip_tier": {
+                  "const": "TIER_3_QUARANTINED"
+                }
+              },
+              "required": [
+                "ip_tier"
+              ]
+            },
+            "then": {
+              "properties": {
+                "bundled_in_gts_release": {
+                  "const": false
+                },
+                "default_enabled": {
+                  "const": false
+                },
+                "training_eligible": {
+                  "const": false
+                },
+                "isolation_boundary": {
+                  "not": {
+                    "const": "in_process"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "ip_tier": {
+                  "enum": [
+                    "TIER_1A_OPEN_CONTRACT",
+                    "TIER_1B_SOURCE_AVAILABLE",
+                    "TIER_2_GTS_PROPRIETARY"
+                  ]
+                }
+              },
+              "required": [
+                "ip_tier"
+              ]
+            },
+            "then": {
+              "properties": {
+                "license_spdx": {
+                  "not": {
+                    "pattern": "(^|[^A-Za-z])([Aa][Gg][Pp][Ll]|[Ll]?[Gg][Pp][Ll])([^A-Za-z]|$)"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "ip_tier": {
+                  "const": "TIER_1A_OPEN_CONTRACT"
+                },
+                "isolation_boundary": {
+                  "const": "in_process"
+                }
+              },
+              "required": [
+                "ip_tier",
+                "isolation_boundary"
+              ]
+            },
+            "then": {
+              "properties": {
+                "license_spdx": {
+                  "enum": [
+                    "Apache-2.0",
+                    "MIT",
+                    "BSD-2-Clause",
+                    "BSD-3-Clause",
+                    "ISC",
+                    "0BSD",
+                    "PSF-2.0",
+                    "Python-2.0",
+                    "Unlicense"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

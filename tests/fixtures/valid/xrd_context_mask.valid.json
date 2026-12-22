@@ -1,0 +1,56 @@
+{
+  "schema_version": "psi.xrd.context_mask/v1.0",
+  "mask_id": "mask-psi-wave1-001",
+  "operation_id": "OP-PSI-WAVE1-CONTRACTS",
+  "org_scope_id": "local",
+  "token_budgets": {
+    "tier0_max": 400,
+    "tier1_max": 600,
+    "tier2_max": 3800,
+    "hard_ceiling": 4096,
+    "gate_d_override": false
+  },
+  "filesystem_mounts": [
+    {
+      "host_path": "/var/lib/gts-ai/worktrees/gts-psi-wave1",
+      "mount_path": "/workspace/gts-psi",
+      "mode": "RW",
+      "glob_excludes": [
+        "~/.ssh/**",
+        "~/.gnupg/**",
+        "**/*recovery-keys*",
+        "**/.env*"
+      ]
+    },
+    {
+      "host_path": "/home/operator/.local/share/hikari/models/speech",
+      "mount_path": "/models/speech",
+      "mode": "RO",
+      "glob_excludes": [
+        "**/.env*"
+      ]
+    }
+  ],
+  "graph_scope": {
+    "allowed_source_brains": [
+      "obsidian",
+      "xrd",
+      "llm"
+    ],
+    "max_hop_depth": 2,
+    "allowed_relation_types": [
+      "governed_by",
+      "validates",
+      "blocks",
+      "extends",
+      "wikilink",
+      "promoted_discovery"
+    ],
+    "exclude_superseded": true
+  },
+  "rule_domains": [
+    "security.boundaries",
+    "ip.airlock",
+    "schemas.tier1a"
+  ]
+}

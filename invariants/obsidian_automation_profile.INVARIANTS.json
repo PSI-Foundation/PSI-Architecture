@@ -1,0 +1,116 @@
+{
+  "schema_version": "gts.invariants.v1",
+  "immutable_during_implementation": true,
+  "feature_id": "hikari-obsidian-automation-profile-v1",
+  "base_stage_ref": "stage/obsidian-p1-p3-01@53f0a3569393",
+  "invariants": [
+    {
+      "id": "INV-001",
+      "boundary": "SEC-BOUND-0002",
+      "assertion": "Unknown profile presets, extra JSON keys, or out-of-range bounds fail closed via Draft202012Validator and LOCAL_POLICY_DENIED.",
+      "negative_test": "tests/backend/test_obsidian_automation_profile.py::test_schema_rejects_unknown_preset_and_extra_keys"
+    },
+    {
+      "id": "INV-002",
+      "boundary": "SEC-BOUND-0002",
+      "assertion": "Client requested_profile can never escalate effective_profile above server policy_ceiling or runtime_readiness_cap.",
+      "negative_test": "tests/backend/test_obsidian_automation_profile.py::test_requested_profile_clamped_monotonically"
+    },
+    {
+      "id": "INV-003",
+      "boundary": "chk_no_llm_verified_promotion",
+      "assertion": "No profile preset enables direct Gold wiki/ writes, auto_apply_approved, or VERIFIED promotion by LLM_SCRIBE.",
+      "negative_test": "tests/backend/test_obsidian_automation_profile.py::test_gold_write_and_llm_promotion_always_denied"
+    },
+    {
+      "id": "INV-004",
+      "boundary": "SEC-BOUND-0002",
+      "assertion": "raw_layer_readonly stays true across all automated ticks; Bronze raw/ SHA-256 digests remain byte-identical before and after execution.",
+      "negative_test": "tests/backend/test_obsidian_automation_profile.py::test_raw_sha256_immutable_across_auto_ticks"
+    },
+    {
+      "id": "INV-005",
+      "boundary": "SEC-BOUND-0002",
+      "assertion": "Edits under .obsidian/, .git/, or excluded forensic paths and symlink escapes emit zero BFF mutations and fail closed with LOCAL_POLICY_DENIED.",
+      "negative_test": "tests/backend/test_obsidian_automation_profile.py::test_excluded_segments_and_symlink_escape_denied"
+    },
+    {
+      "id": "INV-006",
+      "boundary": "SEC-BOUND-0004",
+      "assertion": "EffectivePolicyEnvelope TTL never exceeds 1800 seconds; stale or missing policy_sha256 headers return 403/409 fail-closed.",
+      "negative_test": "tests/backend/test_obsidian_automation_profile.py::test_expired_or_mismatched_policy_sha256_rejected"
+    },
+    {
+      "id": "INV-007",
+      "boundary": "SEC-BOUND-0004",
+      "assertion": "HIKARI_OPERATOR_SESSION uses unified Path=/ cookie with stale Path=/api/v1 eviction; co-session /v1/context/* and /api/v1/extensions/integrations-status yield zero 403s, while injected conflicting cookies still return 403.",
+      "negative_test": "tests/backend/test_obsidian_automation_profile.py::test_cookie_path_unified_and_injected_duplicate_rejected"
+    },
+    {
+      "id": "INV-008",
+      "boundary": "SEC-BOUND-0005",
+      "assertion": "Obsidian data.json never persists sessionId or csrfToken; in-memory tokens clear on onunload().",
+      "negative_test": "packages/hikari-obsidian-plugin/hikari-xrd-bridge/tests/lifecycle.test.ts::test_no_tokens_persisted_and_cleared_on_unload"
+    },
+    {
+      "id": "INV-009",
+      "boundary": "SEC-BOUND-0001",
+      "assertion": "assertPinnedUrl rejects non-127.0.0.1 hosts, non-8000 ports, https:, userinfo@, traversal sequences, and HTTP redirects.",
+      "negative_test": "packages/hikari-obsidian-plugin/hikari-xrd-bridge/tests/lifecycle.test.ts::test_pinned_url_rejects_escape_and_redirects"
+    },
+    {
+      "id": "INV-010",
+      "boundary": "SEC-BOUND-0002",
+      "assertion": "A 10-edit rapid burst to a raw/ note coalesces into exactly 1 scan-raw + lint + draft pass with 0 duplicate Silver proposals.",
+      "negative_test": "tests/backend/test_obsidian_automation_profile.py::test_ten_edit_burst_coalesces_zero_duplicates"
+    },
+    {
+      "id": "INV-011",
+      "boundary": "SEC-BOUND-0002",
+      "assertion": "Concurrent approval with stale original_sha256 returns HTTP 409 StagingConflict with zero silent overwrite.",
+      "negative_test": "tests/backend/test_obsidian_automation_profile.py::test_concurrent_stale_cas_approve_conflict"
+    },
+    {
+      "id": "INV-012",
+      "boundary": "SEC-BOUND-0002",
+      "assertion": "Offline :8000 transitions cleanly to degraded_bff_offline within <= max_retry_attempts; offline :11434/:8080 caps assisted_silver_draft to degraded_model_offline (Tier 0 only, 0 Gold writes).",
+      "negative_test": "packages/hikari-obsidian-plugin/hikari-xrd-bridge/tests/lifecycle.test.ts::test_offline_bff_and_model_bounded_degraded_states"
+    },
+    {
+      "id": "INV-013",
+      "boundary": "SEC-BOUND-0002",
+      "assertion": "Switching to manual or invoking onunload() leaves 0 active vault listeners, 0 timers/intervals, and 0 in-flight requests.",
+      "negative_test": "packages/hikari-obsidian-plugin/hikari-xrd-bridge/tests/lifecycle.test.ts::test_manual_and_onunload_zero_leaks"
+    },
+    {
+      "id": "INV-014",
+      "boundary": "SEC-BOUND-0004",
+      "assertion": "Drifted manifest.json, main.js, or styles.css SHA-256 forces degraded_hash_drift with allowed_auto_actions == [].",
+      "negative_test": "tests/backend/test_obsidian_automation_profile.py::test_artifact_hash_drift_halts_automation"
+    },
+    {
+      "id": "INV-015",
+      "boundary": "SEC-BOUND-0007",
+      "assertion": "Plugin never spawns psi-ops, mutates cron, writes GTS_PLAYBOOK_LEDGER.md, or invokes unbuilt P2 stub skills (4808d5a).",
+      "negative_test": "tests/backend/test_obsidian_automation_profile.py::test_p2_stubs_and_external_plane_actions_denied"
+    },
+    {
+      "id": "INV-016",
+      "boundary": "SEC-BOUND-0002",
+      "assertion": "Missing P1 xrd_wiki_librarian / xrd_canvas_projection import fails closed to degraded_backend_unavailable (no silent fallback) on automated endpoints.",
+      "negative_test": "tests/backend/test_obsidian_automation_profile.py::test_missing_p1_backend_fails_closed"
+    },
+    {
+      "id": "INV-017",
+      "boundary": "ADR-IP-0001",
+      "assertion": "AtlasDecisionPackage remains unmodified; all new schemas carry additionalProperties: false and REUSE v3.3 SPDX headers.",
+      "negative_test": "tests/backend/test_obsidian_automation_profile.py::test_atlas_package_unmodified_and_schema_closed"
+    },
+    {
+      "id": "INV-018",
+      "boundary": "SEC-BOUND-0005",
+      "assertion": "Automation profile payloads and receipts contain semantic vault_id only; zero absolute host paths, zero RFC1918 IPs, zero credentials.",
+      "negative_test": "tests/backend/test_obsidian_automation_profile.py::test_profile_rejects_physical_paths_and_secrets"
+    }
+  ]
+}

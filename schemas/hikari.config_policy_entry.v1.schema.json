@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guildtechnologysolutions.com/schemas/psi/hikari.config_policy_entry.v1.schema.json",
+  "title": "Hikari Effective Config Policy Envelope v1.0",
+  "description": "Closed wire contract separating immutable startup/env ceilings from role-bounded Plane 1 Settings preferences.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "policy_sha256",
+    "key",
+    "scope",
+    "requested_value",
+    "effective_value",
+    "env_ceiling",
+    "editable_by_role",
+    "reload_required",
+    "redacted",
+    "dormant_in_code",
+    "target_plane1_tab",
+    "denial_reason"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "hikari.config_policy_entry/v1.0"
+    },
+    "policy_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^HIKARI_[A-Z0-9_]{2,64}$"
+    },
+    "scope": {
+      "type": "string",
+      "enum": [
+        "instance",
+        "profile_id"
+      ]
+    },
+    "requested_value": {
+      "type": [
+        "string",
+        "integer",
+        "boolean",
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "effective_value": {
+      "type": [
+        "string",
+        "integer",
+        "boolean",
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "env_ceiling": {
+      "type": [
+        "string",
+        "integer",
+        "boolean",
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "editable_by_role": {
+      "type": "string",
+      "enum": [
+        "none",
+        "viewer",
+        "user",
+        "operator",
+        "admin"
+      ]
+    },
+    "reload_required": {
+      "type": "boolean"
+    },
+    "redacted": {
+      "type": "boolean"
+    },
+    "dormant_in_code": {
+      "type": "boolean"
+    },
+    "target_plane1_tab": {
+      "type": "string",
+      "enum": [
+        "none",
+        "services",
+        "models",
+        "integrations",
+        "telemetry",
+        "policies",
+        "theme",
+        "voice",
+        "federation"
+      ]
+    },
+    "denial_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        null,
+        "env_only_immutable",
+        "sec_bound_0007_locked",
+        "exceeds_env_ceiling",
+        "insufficient_role",
+        "path_outside_allowlist",
+        "endpoint_not_registered",
+        "stale_policy_sha256"
+      ]
+    }
+  }
+}

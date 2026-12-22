@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guildtechnologysolutions.com/schemas/psi/hikari.creative_mcp.v1.schema.json",
+  "title": "Hikari Stateless Creative MCP (hikari-creative-mcp) Contract v1.0",
+  "description": "Closed contract for the stateless 7-tool hikari-creative-mcp facade. Tier 3 engine capabilities remain quarantined: never bundled, default-off, never training-eligible, out-of-process stdio only, human-only approvals.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "server_id",
+    "protocol_version",
+    "transports",
+    "stateless",
+    "max_jsonrpc_frame_bytes",
+    "tools",
+    "error_codes",
+    "tier3_quarantine",
+    "forbidden_operations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "hikari.creative_mcp/v1"
+    },
+    "server_id": {
+      "const": "hikari-creative-mcp"
+    },
+    "protocol_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "transports": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "stdio",
+          "uds"
+        ]
+      }
+    },
+    "stateless": {
+      "const": true
+    },
+    "max_jsonrpc_frame_bytes": {
+      "const": 65536
+    },
+    "tools": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "title",
+          "tier",
+          "capability_uris",
+          "read_only",
+          "requires_approval",
+          "input_schema"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "hikari_creative_status",
+              "hikari_comfyui_inspect",
+              "hikari_comfyui_propose",
+              "hikari_comfyui_invoke",
+              "hikari_blender_inspect",
+              "hikari_blender_propose",
+              "hikari_blender_invoke"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "tier_0_read",
+              "tier_1_propose",
+              "tier_2_invoke"
+            ]
+          },
+          "capability_uris": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^(psi\\.cap\\.(observe|read|propose|invoke)\\.[a-z0-9_]+|hikari\\.creative\\.status)$"
+            }
+          },
+          "read_only": {
+            "type": "boolean"
+          },
+          "requires_approval": {
+            "type": "boolean"
+          },
+          "input_schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "additionalProperties",
+              "properties"
+            ],
+            "properties": {
+              "type": {
+                "const": "object"
+              },
+              "additionalProperties": {
+                "const": false
+              },
+              "required": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "properties": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "tier": {
+                  "const": "tier_0_read"
+                }
+              },
+              "required": [
+                "tier"
+              ]
+            },
+            "then": {
+              "properties": {
+                "read_only": {
+                  "const": true
+                },
+                "requires_approval": {
+                  "const": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tier": {
+                  "const": "tier_1_propose"
+                }
+              },
+              "required": [
+                "tier"
+              ]
+            },
+            "then": {
+              "properties": {
+                "read_only": {
+                  "const": true
+                },
+                "requires_approval": {
+                  "const": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tier": {
+                  "const": "tier_2_invoke"
+                }
+              },
+              "required": [
+                "tier"
+              ]
+            },
+            "then": {
+              "properties": {
+                "read_only": {
+                  "const": false
+                },
+                "requires_approval": {
+                  "const": true
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "error_codes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "-32003",
+        "-32004",
+        "-32005",
+        "-32006"
+      ],
+      "properties": {
+        "-32003": {
+          "const": "LOCAL_POLICY_DENIED"
+        },
+        "-32004": {
+          "const": "CONTEXT_OR_TENANT_MISMATCH"
+        },
+        "-32005": {
+          "const": "APPROVAL_REQUIRED"
+        },
+        "-32006": {
+          "const": "BOUNDS_EXCEEDED"
+        }
+      }
+    },
+    "tier3_quarantine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bundled_in_gts_release",
+        "default_enabled",
+        "training_eligible",
+        "isolation_boundary",
+        "approval_authority",
+        "self_approval_allowed",
+        "direct_engine_access"
+      ],
+      "properties": {
+        "bundled_in_gts_release": {
+          "const": false
+        },
+        "default_enabled": {
+          "const": false
+        },
+        "training_eligible": {
+          "const": false
+        },
+        "isolation_boundary": {
+          "const": "out_of_process_mcp_stdio"
+        },
+        "approval_authority": {
+          "const": "human_operator_only"
+        },
+        "self_approval_allowed": {
+          "const": false
+        },
+        "direct_engine_access": {
+          "const": false
+        }
+      }
+    },
+    "forbidden_operations": {
+      "type": "array",
+      "minItems": 7,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "auto_assembler_raw",
+          "bpy",
+          "comfyui_manager_install",
+          "create_proc",
+          "custom_node_git_install",
+          "custom_node_pip_install",
+          "dbk_kernel_load",
+          "exec_python",
+          "execute_blender_code",
+          "load_library_inject",
+          "lua_exec",
+          "network_egress",
+          "python_exec",
+          "raw_bpy",
+          "raw_socket",
+          "shell_exec",
+          "unreal_python_eval"
+        ]
+      }
+    }
+  }
+}

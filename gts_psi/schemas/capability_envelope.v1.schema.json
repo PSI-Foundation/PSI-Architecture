@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guildtechnologysolutions.com/schemas/psi/capability_envelope.v1.schema.json",
+  "title": "PSI Ephemeral Capability Envelope v1.0 (SEC-BOUND-0004)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "envelope_id",
+    "task_handle",
+    "correlation_id",
+    "issued_at_utc",
+    "expires_at_utc",
+    "plan_digest_sha256",
+    "pre_state_git_sha",
+    "invariants_sha256",
+    "mask_id",
+    "allowed_write_roots",
+    "network_egress",
+    "pinned_capabilities"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "psi.capability_envelope/v1.0"
+    },
+    "envelope_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_handle": {
+      "type": "string",
+      "minLength": 1
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "org_scope_id": {
+      "type": "string",
+      "minLength": 1,
+      "default": "local"
+    },
+    "issued_at_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "expires_at_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "max_ttl_seconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1800,
+      "default": 1800
+    },
+    "plan_digest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "pre_state_git_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{7,64}$"
+    },
+    "invariants_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "mask_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "allowed_write_roots": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^/.+$",
+        "not": {
+          "anyOf": [
+            {
+              "pattern": "(^|/)\\.\\.(/|$)"
+            },
+            {
+              "pattern": "(^|/)(F02|F05|F07|F08|native|Hikari-Hermes-Pilot)(/|$)"
+            }
+          ]
+        }
+      }
+    },
+    "network_egress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "allowed_endpoints"
+      ],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "DENY_ALL",
+            "ALLOWLIST_ONLY"
+          ]
+        },
+        "allowed_endpoints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "host",
+              "port",
+              "protocol"
+            ],
+            "properties": {
+              "host": {
+                "type": "string",
+                "minLength": 1,
+                "not": {
+                  "enum": [
+                    "0.0.0.0",
+                    "*",
+                    "::"
+                  ]
+                }
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              "protocol": {
+                "type": "string",
+                "enum": [
+                  "tcp",
+                  "udp",
+                  "http",
+                  "https",
+                  "ws",
+                  "wss",
+                  "uds"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "DENY_ALL"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "allowed_endpoints": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "ALLOWLIST_ONLY"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "allowed_endpoints": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "pinned_capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "harness_id",
+          "server_id",
+          "capability_uri",
+          "sha256_digest"
+        ],
+        "properties": {
+          "harness_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "server_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "capability_uri": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256_digest": {
+            "type": "string",
+            "pattern": "^(sha256:)?[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "not_after_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "idle_gap_ceiling_s": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1800,
+      "default": 1800
+    }
+  }
+}

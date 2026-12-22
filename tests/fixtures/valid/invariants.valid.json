@@ -1,0 +1,75 @@
+{
+  "schema_version": "psi.invariants/v1.0",
+  "invariant_set_id": "INV-PSI-WAVE1-001",
+  "plan_digest_sha256": "1f3d9c4b8e2a70516c4d8f9e0a1b2c3d4e5f60718293a4b5c6d7e8f901234567",
+  "immutable_test_files": [
+    {
+      "path": "tests/test_validate_security_profile.py",
+      "sha256": "2a4b6c8d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3"
+    },
+    {
+      "path": "tests/test_schemas.py",
+      "sha256": "4c6d8e0f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5"
+    }
+  ],
+  "gate_a_checks": {
+    "compiler_cmd": [
+      "python3",
+      "-B",
+      "-m",
+      "py_compile",
+      "tools/validate_security_profile.py"
+    ],
+    "typecheck_cmd": [
+      "python3",
+      "-B",
+      "tools/validate_security_profile.py"
+    ],
+    "json_schema_targets": [
+      {
+        "data_path": "tests/fixtures/valid/xrd_context_mask.valid.json",
+        "schema_path": "schemas/xrd_context_mask.v1.schema.json"
+      }
+    ]
+  },
+  "gate_b_checks": {
+    "sast_rulesets": [
+      "gts-python-argv-safety",
+      "gts-ip-airlock"
+    ],
+    "secret_scan_enabled": true,
+    "psdl_policy_ref": "tests/fixtures/valid/psdl_policy.valid.json",
+    "max_diff_lines": 2500
+  },
+  "gate_c_checks": {
+    "unit_test_cmd": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "negative_test_cmd": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "tests/test_schemas.py",
+      "-v"
+    ],
+    "expected_negative_assertions": [
+      "rejects_llm_verified_promotion",
+      "rejects_bundled_tier3_adapter"
+    ]
+  },
+  "gate_d_checks": {
+    "enabled": false
+  },
+  "circuit_breaker": {
+    "max_retries": 3,
+    "on_trip_status": "unresolved"
+  }
+}

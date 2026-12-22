@@ -1,0 +1,623 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guildtechnologysolutions.com/schemas/psi/hikari.obsidian_automation_profile.v1.schema.json",
+  "title": "Hikari Obsidian Automation Profile Contract v1.0",
+  "description": "Closed sibling contract separating untrusted Obsidian client profile requests from server-authoritative Loom/PSDL effective automation envelopes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "authority_invariant",
+    "policy_gatekeeper",
+    "fail_closed_error_code",
+    "plugin_id",
+    "vault_id",
+    "client_request",
+    "effective_envelope",
+    "immutable_invariants",
+    "runtime_bounds",
+    "artifact_pins",
+    "p2_skill_eligibility"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "hikari.obsidian_automation_profile/v1.0"
+    },
+    "authority_invariant": {
+      "const": "SEC-BOUND-0002:Capability!=Authority"
+    },
+    "policy_gatekeeper": {
+      "const": "slot3_loom_psdl_policy.v1"
+    },
+    "fail_closed_error_code": {
+      "const": "LOCAL_POLICY_DENIED"
+    },
+    "plugin_id": {
+      "const": "hikari-xrd-bridge"
+    },
+    "vault_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{1,62}[a-z0-9]$",
+      "description": "Semantic vault identifier resolved server-side to an allowlisted realpath."
+    },
+    "client_request": {
+      "$ref": "#/$defs/clientProfileRequest"
+    },
+    "effective_envelope": {
+      "$ref": "#/$defs/effectivePolicyEnvelope"
+    },
+    "immutable_invariants": {
+      "$ref": "#/$defs/immutableInvariants"
+    },
+    "runtime_bounds": {
+      "$ref": "#/$defs/runtimeBounds"
+    },
+    "artifact_pins": {
+      "$ref": "#/$defs/artifactPins"
+    },
+    "p2_skill_eligibility": {
+      "$ref": "#/$defs/p2SkillEligibility"
+    }
+  },
+  "$defs": {
+    "profilePreset": {
+      "type": "string",
+      "enum": [
+        "manual",
+        "observe_and_lint",
+        "assisted_silver_draft"
+      ]
+    },
+    "autoAction": {
+      "type": "string",
+      "enum": [
+        "reindex",
+        "scan_raw",
+        "lint",
+        "export_graph",
+        "stage_proposal"
+      ]
+    },
+    "fsmState": {
+      "type": "string",
+      "enum": [
+        "disabled",
+        "bootstrapping",
+        "degraded_bff_offline",
+        "degraded_model_offline",
+        "degraded_hash_drift",
+        "degraded_vault_denied",
+        "degraded_session_invalid",
+        "degraded_backend_unavailable",
+        "active:manual",
+        "active:observe_and_lint",
+        "active:assisted_silver_draft",
+        "unloading"
+      ]
+    },
+    "clientProfileRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requested_profile",
+        "persist_session_tokens",
+        "loopback_origin",
+        "debounce_ms_preference"
+      ],
+      "properties": {
+        "requested_profile": {
+          "$ref": "#/$defs/profilePreset"
+        },
+        "persist_session_tokens": {
+          "const": false
+        },
+        "loopback_origin": {
+          "const": "http://127.0.0.1:8000"
+        },
+        "debounce_ms_preference": {
+          "type": "integer",
+          "minimum": 250,
+          "maximum": 10000
+        }
+      }
+    },
+    "effectivePolicyEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "server_authoritative",
+        "policy_ceiling",
+        "runtime_readiness_cap",
+        "effective_profile",
+        "fsm_state",
+        "allowed_auto_actions",
+        "psdl_verdict",
+        "policy_sha256",
+        "issued_at_utc",
+        "envelope_ttl_seconds",
+        "denial_reasons"
+      ],
+      "properties": {
+        "server_authoritative": {
+          "const": true
+        },
+        "policy_ceiling": {
+          "$ref": "#/$defs/profilePreset"
+        },
+        "runtime_readiness_cap": {
+          "$ref": "#/$defs/profilePreset"
+        },
+        "effective_profile": {
+          "$ref": "#/$defs/profilePreset"
+        },
+        "fsm_state": {
+          "$ref": "#/$defs/fsmState"
+        },
+        "allowed_auto_actions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/autoAction"
+          }
+        },
+        "psdl_verdict": {
+          "type": "string",
+          "enum": [
+            "ALLOW",
+            "LOCAL_POLICY_DENIED",
+            "CONTEXT_OR_TENANT_MISMATCH",
+            "APPROVAL_REQUIRED"
+          ]
+        },
+        "policy_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "issued_at_utc": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+        },
+        "envelope_ttl_seconds": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 1800
+        },
+        "denial_reasons": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 160
+          }
+        }
+      }
+    },
+    "immutableInvariants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "raw_layer_readonly",
+        "gold_direct_write_allowed",
+        "chk_no_llm_verified_promotion",
+        "cloud_fallback_enabled",
+        "training_eligible",
+        "shell_false_required",
+        "allow_auto_apply_approved",
+        "allow_psi_ops_auto_spawn",
+        "allow_cron_mutation",
+        "atlas_decision_package_modified",
+        "psi_ops_approvals_mode",
+        "psi_ops_cron_mode",
+        "psi_ops_memory_provider",
+        "cookie_path_canonical",
+        "excluded_segments"
+      ],
+      "properties": {
+        "raw_layer_readonly": {
+          "const": true
+        },
+        "gold_direct_write_allowed": {
+          "const": false
+        },
+        "chk_no_llm_verified_promotion": {
+          "const": true
+        },
+        "cloud_fallback_enabled": {
+          "const": false
+        },
+        "training_eligible": {
+          "const": false
+        },
+        "shell_false_required": {
+          "const": true
+        },
+        "allow_auto_apply_approved": {
+          "const": false
+        },
+        "allow_psi_ops_auto_spawn": {
+          "const": false
+        },
+        "allow_cron_mutation": {
+          "const": false
+        },
+        "atlas_decision_package_modified": {
+          "const": false
+        },
+        "psi_ops_approvals_mode": {
+          "const": "manual"
+        },
+        "psi_ops_cron_mode": {
+          "const": "deny"
+        },
+        "psi_ops_memory_provider": {
+          "const": "xrd_memory"
+        },
+        "cookie_path_canonical": {
+          "const": "/"
+        },
+        "excluded_segments": {
+          "type": "array",
+          "minItems": 10,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "allOf": [
+            {
+              "contains": {
+                "const": ".obsidian"
+              }
+            },
+            {
+              "contains": {
+                "const": ".git"
+              }
+            },
+            {
+              "contains": {
+                "const": "F02"
+              }
+            },
+            {
+              "contains": {
+                "const": "F05"
+              }
+            },
+            {
+              "contains": {
+                "const": "F07"
+              }
+            },
+            {
+              "contains": {
+                "const": "F08"
+              }
+            },
+            {
+              "contains": {
+                "const": "native"
+              }
+            },
+            {
+              "contains": {
+                "const": "Hikari-Hermes-Pilot"
+              }
+            },
+            {
+              "contains": {
+                "const": "CODEX-UNREBASED-HOLD"
+              }
+            },
+            {
+              "contains": {
+                "const": "-recovery1"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "runtimeBounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "debounce_ms",
+        "export_graph_cooldown_ms",
+        "max_concurrent_jobs",
+        "max_catalog_tokens",
+        "max_tokens_per_draft",
+        "max_note_bytes",
+        "max_pending_silver_queue",
+        "max_retry_attempts",
+        "backoff_base_ms",
+        "backoff_max_ms",
+        "local_model_endpoints"
+      ],
+      "properties": {
+        "debounce_ms": {
+          "type": "integer",
+          "minimum": 250,
+          "maximum": 10000
+        },
+        "export_graph_cooldown_ms": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 300000
+        },
+        "max_concurrent_jobs": {
+          "const": 1
+        },
+        "max_catalog_tokens": {
+          "type": "integer",
+          "minimum": 500,
+          "maximum": 3500
+        },
+        "max_tokens_per_draft": {
+          "type": "integer",
+          "minimum": 256,
+          "maximum": 4096
+        },
+        "max_note_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 524288
+        },
+        "max_pending_silver_queue": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "max_retry_attempts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "backoff_base_ms": {
+          "type": "integer",
+          "minimum": 500,
+          "maximum": 10000
+        },
+        "backoff_max_ms": {
+          "type": "integer",
+          "minimum": 5000,
+          "maximum": 300000
+        },
+        "local_model_endpoints": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "http://127.0.0.1:11434/v1",
+              "http://127.0.0.1:8080/v1"
+            ]
+          }
+        }
+      }
+    },
+    "artifactPins": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expected_version",
+        "manifest_json_sha256",
+        "main_js_sha256",
+        "styles_css_sha256",
+        "parity_verified"
+      ],
+      "properties": {
+        "expected_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "manifest_json_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "main_js_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "styles_css_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "parity_verified": {
+          "type": "boolean"
+        }
+      }
+    },
+    "p2SkillEligibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stub_commits_blocked",
+        "eligible_for_auto_dispatch",
+        "required_posix_modes"
+      ],
+      "properties": {
+        "stub_commits_blocked": {
+          "const": true
+        },
+        "eligible_for_auto_dispatch": {
+          "const": false
+        },
+        "required_posix_modes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "dir",
+            "file"
+          ],
+          "properties": {
+            "dir": {
+              "const": "0555"
+            },
+            "file": {
+              "const": "0444"
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "effective_envelope": {
+            "properties": {
+              "effective_profile": {
+                "const": "manual"
+              }
+            },
+            "required": [
+              "effective_profile"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "effective_envelope": {
+            "properties": {
+              "allowed_auto_actions": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "effective_envelope": {
+            "properties": {
+              "effective_profile": {
+                "const": "observe_and_lint"
+              }
+            },
+            "required": [
+              "effective_profile"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "effective_envelope": {
+            "properties": {
+              "allowed_auto_actions": {
+                "not": {
+                  "contains": {
+                    "const": "stage_proposal"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "effective_envelope": {
+            "properties": {
+              "fsm_state": {
+                "enum": [
+                  "disabled",
+                  "bootstrapping",
+                  "degraded_bff_offline",
+                  "degraded_hash_drift",
+                  "degraded_vault_denied",
+                  "degraded_session_invalid",
+                  "degraded_backend_unavailable",
+                  "unloading"
+                ]
+              }
+            },
+            "required": [
+              "fsm_state"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "effective_envelope": {
+            "properties": {
+              "allowed_auto_actions": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "effective_envelope": {
+            "properties": {
+              "fsm_state": {
+                "const": "degraded_model_offline"
+              }
+            },
+            "required": [
+              "fsm_state"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "effective_envelope": {
+            "properties": {
+              "allowed_auto_actions": {
+                "not": {
+                  "contains": {
+                    "const": "stage_proposal"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "artifact_pins": {
+            "properties": {
+              "parity_verified": {
+                "const": false
+              }
+            },
+            "required": [
+              "parity_verified"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "effective_envelope": {
+            "properties": {
+              "allowed_auto_actions": {
+                "maxItems": 0
+              },
+              "fsm_state": {
+                "const": "degraded_hash_drift"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

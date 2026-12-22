@@ -1,0 +1,150 @@
+schema_version: "gts.security.boundaries/v1.1"
+master_template_id: "ADR-SEC-0000"
+ip_standard_id: "ADR-IP-0001"
+project_id: "gts-psi"
+software_class: "research_pipeline_template"
+active_profiles:
+  - "A_CORE_CONTAINMENT"
+  - "B_EPHEMERAL_PROVENANCE"
+
+governance:
+  human_spec_path: "security/SECURITY_BOUNDARIES.md"
+  owner: "Guild Technology Solutions"
+  review_cadence: "on_architecture_or_boundary_change"
+
+excluded_forensic_paths:
+  - "F02"
+  - "F05"
+  - "F07"
+  - "F08"
+  - "native"
+  - "Hikari-Hermes-Pilot"
+
+rules:
+  SEC-BOUND-0001:
+    title: "Zero Universal Shell or Unrestricted Execution"
+    profile: "A_CORE_CONTAINMENT"
+    status: "ENFORCED"
+    mechanism: "All validator and invariant command specifications enforce shell=False argument arrays; capability_envelope.v1 pins invocations to (harness_id, server_id, capability_uri, sha256_digest) tuples."
+  SEC-BOUND-0002:
+    title: "Local Policy Engine as Authoritative Enforcer"
+    profile: "A_CORE_CONTAINMENT"
+    status: "ENFORCED"
+    mechanism: "schemas/psdl_policy.v1.schema.json locks default_effect to DENY with strict Forbid-Wins evaluation and canonical verdicts (ALLOW, LOCAL_POLICY_DENIED, CONTEXT_OR_TENANT_MISMATCH, APPROVAL_REQUIRED); tools/validate_security_profile.py enforces local fail-closed repository validation."
+  SEC-BOUND-0003:
+    title: "Isolated Cryptographic Trust Contexts"
+    profile: "D_MULTITENANT_FLEET"
+    status: "NOT_APPLICABLE"
+    rationale: "gts-psi is a standalone Tier 1A open schema and validator repository holding zero multi-tenant runtime secrets or customer TLS contexts; re-evaluate if multi-tenant hosted validation services are introduced."
+  SEC-BOUND-0004:
+    title: "Short-Lived Ephemeral Capability Envelopes"
+    profile: "B_EPHEMERAL_PROVENANCE"
+    status: "ADAPTED"
+    mechanism: "schemas/capability_envelope.v1.schema.json binds bounded local execution steps to issued_at_utc/expires_at_utc (<=30 min default), plan_digest_sha256, pre_state_git_sha, invariants_sha256, mask_id, and realpath-normalized allowed_write_roots."
+    rationale: "Adapted for offline single-node local Git worktrees using cryptographic plan and Git SHA binding rather than cloud KMS action tokens."
+  SEC-BOUND-0005:
+    title: "Independent Cryptographic Trust Chains"
+    profile: "B_EPHEMERAL_PROVENANCE"
+    status: "ENFORCED"
+    mechanism: "Release tags and promoted Research Evidence Bundles (reb_trajectory.v1) require independent Release Authority SLSA v1.2 provenance and offline Sigstore bundles (.sigstore.json), strictly separated from ephemeral runtime agent credentials."
+  SEC-BOUND-0006:
+    title: "Ring-Based Deployment & Rollout Isolation"
+    profile: "C_STAGED_OPERATIONS"
+    status: "NOT_APPLICABLE"
+    rationale: "gts-psi distributes static schemas, specifications, and local CI validators without an automated fleet push daemon; OS binary rollout rings are enforced downstream in Guild-Linux."
+  SEC-BOUND-0007:
+    title: "Multi-Party Authorization & High-Risk Ceremony"
+    profile: "C_STAGED_OPERATIONS"
+    status: "ADAPTED"
+    mechanism: "Protected main branch promotion requires passing Gate A-C automated checks in an isolated worktree followed by an explicit Stage 4 Human Merge Gate and Release Authority signing ceremony."
+    rationale: "Solo-founder Two-Ceremony adaptation (isolated automated verification pass + explicit operator merge/signing gate) applies until a second security custodian is onboarded."
+  SEC-BOUND-0008:
+    title: "Strict Hub-and-Spoke Isolation"
+    profile: "D_MULTITENANT_FLEET"
+    status: "NOT_APPLICABLE"
+    rationale: "gts-psi operates locally as an offline specification and schema package with zero multi-tenant relay or message-broker infrastructure; re-evaluate only for Hikari Enterprise Connector deployments."
+  SEC-BOUND-0009:
+    title: "Independent Emergency Cut-Off Switches"
+    profile: "A_CORE_CONTAINMENT"
+    status: "ENFORCED"
+    mechanism: "invariants.v1.schema.json enforces a hard 1..5 retry circuit breaker (default 3) halting execution cleanly without touching canonical working trees, while local CLI validators handle SIGINT/non-zero abort deterministically."
+  SEC-BOUND-0010:
+    title: "Component Blast Radius Matrix"
+    profile: "A_CORE_CONTAINMENT"
+    status: "ENFORCED"
+    mechanism: "Documented in security/SECURITY_BOUNDARIES.md#4-blast-radius-matrix-sec-bound-0010 and mechanically verified (>=3 component rows) by tools/validate_security_profile.py."
+
+ip_governance:
+  copyright_owner: "Guild Technology Solutions"
+  ownership_transfer_permitted: false
+  primary_tier: "TIER_1A_OPEN_CONTRACT"
+  primary_license_spdx: "Apache-2.0"
+  documentation_license_spdx: "CC-BY-4.0"
+  inbound_contribution_policy: "gts_cla_required"
+  reuse_toml_present: true
+  notice_present: true
+  allowed_in_process_dependency_licenses:
+    - "Apache-2.0"
+    - "MIT"
+    - "BSD-2-Clause"
+    - "BSD-3-Clause"
+    - "ISC"
+    - "0BSD"
+    - "PSF-2.0"
+    - "Python-2.0"
+    - "Unlicense"
+  quarantined_tier_3_adapters:
+    - adapter_id: "comfyui.mosaic_restore"
+      upstream_license: "AGPL-3.0-only"
+      isolation_boundary: "out_of_process_http_ws_only"
+      bundled_in_gts_release: false
+      default_enabled: false
+      training_eligible: false
+    - adapter_id: "deepmosaics.cli"
+      upstream_license: "GPL-3.0-or-later"
+      isolation_boundary: "out_of_process_cli_argv_only"
+      bundled_in_gts_release: false
+      default_enabled: false
+      training_eligible: false
+    - adapter_id: "external.custom_eula_models"
+      upstream_license: "LicenseRef-ThirdParty-EULA"
+      isolation_boundary: "out_of_process_api_ipc_only"
+      bundled_in_gts_release: false
+      default_enabled: false
+      training_eligible: false
+
+compliance_mappings:
+  claim_policy: "strict_aligned_vs_conformant"
+  mechanically_verified:
+    - standard: "FSFE-REUSE-3.3"
+      verifier: "reuse lint (and tools/validate_security_profile.py REUSE.toml coverage check)"
+    - standard: "JSON-Schema-2020-12"
+      verifier: "tools/validate_security_profile.py"
+    - standard: "SLSA-v1.2-Sigstore"
+      verifier: "cosign verify-blob --bundle"
+  architecturally_aligned:
+    ai_agent_security:
+      - "NIST-CAISI-AI-Agent-Standards-Initiative-2026"
+      - "MITRE-ATLAS-v2026.09:AML.M0037"
+      - "MITRE-ATLAS-v2026.09:AML.M0038"
+      - "OWASP-LLM-Top-10-2026:LLM01..LLM08"
+      - "OWASP-Agentic-Top-10-2026:ASI02,ASI03,ASI04,ASI05,ASI07,ASI10"
+      - "OWASP-Agent-Control-Standard-2026"
+      - "MCP-2026-07-28"
+    supply_chain_and_models:
+      - "NIST-SP-800-218-SSDF-v1.1"
+      - "NIST-SP-800-218A-GenAI-SSDF"
+      - "SPDX-3.0-AI-Dataset-BOM"
+      - "OpenChain-ISO-IEC-5230:2020"
+    zero_trust_and_os:
+      - "NIST-SP-800-207-ZTA"
+      - "NIST-SP-800-53-Rev5"
+      - "NIST-SP-800-162-ABAC"
+      - "Linux-Landlock-ABI-v6"
+      - "CIS-Linux-Benchmarks"
+    governance_and_safety:
+      - "ISO-IEC-42001:2023"
+      - "ISO-IEC-27001"
+      - "EU-AI-Act-2024/1689-Omnibus-2026/1744"
+      - "STAMP-STPA"
+      - "ISO-IEC-IEEE-15288"

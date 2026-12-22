@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guildtechnologysolutions.com/schemas/psi/xrd_native_harness.v1.schema.json",
+  "title": "Hikari Native Harness Descriptor v1",
+  "description": "Contract for a standalone hikari-native harness descriptor. The descriptor is declarative only: it carries no key material and no secrets, and every safety boolean is pinned to a fail-closed value.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "harness_id",
+    "execution",
+    "boundaries",
+    "capability_pins",
+    "algorithmic_agility",
+    "resource_limits"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "gts.hikari.native_harness.v1"
+    },
+    "harness_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "execution_mode",
+        "bundled_in_gts_release",
+        "default_enabled",
+        "out_of_process",
+        "loopback_only",
+        "allow_llm_verified_promotion",
+        "training_eligible"
+      ],
+      "properties": {
+        "execution_mode": { "const": "hikari_native" },
+        "bundled_in_gts_release": { "const": false },
+        "default_enabled": { "const": false },
+        "out_of_process": { "const": true },
+        "loopback_only": { "const": true },
+        "allow_llm_verified_promotion": { "const": false },
+        "training_eligible": { "const": false }
+      }
+    },
+    "boundaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stage_3_federation_enabled",
+        "training_unlocked",
+        "shell_interpolation",
+        "argument_style",
+        "frozen_hold_paths"
+      ],
+      "properties": {
+        "stage_3_federation_enabled": { "const": false },
+        "training_unlocked": { "const": false },
+        "shell_interpolation": { "const": false },
+        "argument_style": { "const": "argv_array" },
+        "frozen_hold_paths": {
+          "type": "array",
+          "items": { "type": "string" },
+          "maxItems": 0
+        }
+      }
+    },
+    "capability_pins": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["harness_id", "server_id", "capability_uri", "sha256_digest"],
+        "properties": {
+          "harness_id": { "type": "string", "minLength": 1 },
+          "server_id": { "type": "string", "minLength": 1 },
+          "capability_uri": { "type": "string", "minLength": 1 },
+          "sha256_digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "algorithmic_agility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kem_suites", "signature_suites", "aead_suites"],
+      "properties": {
+        "kem_suites": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^0x[0-9a-f]{2,4}$" },
+          "minItems": 1
+        },
+        "signature_suites": {
+          "type": "array",
+          "items": {
+            "enum": ["ed25519", "ecdsa-p256", "ml-dsa-65", "ml-dsa-87"]
+          },
+          "minItems": 1
+        },
+        "aead_suites": {
+          "type": "array",
+          "items": {
+            "enum": ["chacha20-poly1305", "aes-256-gcm", "aes-256-cbc"]
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "resource_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_plain_bytes", "max_wrapped_key_bytes"],
+      "properties": {
+        "max_plain_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        },
+        "max_wrapped_key_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16384
+        }
+      }
+    }
+  }
+}

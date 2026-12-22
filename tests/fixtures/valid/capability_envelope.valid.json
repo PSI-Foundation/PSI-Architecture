@@ -1,0 +1,29 @@
+{
+  "schema_version": "psi.capability_envelope/v1.0",
+  "envelope_id": "env-psi-wave1-batch3a",
+  "task_handle": "TURN5-BATCH3A-SCHEMAS",
+  "correlation_id": "corr-20261127-wave1",
+  "org_scope_id": "local",
+  "issued_at_utc": "2026-11-28T07:50:00Z",
+  "expires_at_utc": "2026-11-28T08:20:00Z",
+  "max_ttl_seconds": 1800,
+  "plan_digest_sha256": "1f3d9c4b8e2a70516c4d8f9e0a1b2c3d4e5f60718293a4b5c6d7e8f901234567",
+  "pre_state_git_sha": "39ebd64",
+  "invariants_sha256": "4c6d8e0f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5",
+  "mask_id": "mask-psi-wave1-001",
+  "allowed_write_roots": [
+    "/var/lib/gts-ai/worktrees/gts-psi-wave1"
+  ],
+  "network_egress": {
+    "mode": "DENY_ALL",
+    "allowed_endpoints": []
+  },
+  "pinned_capabilities": [
+    {
+      "harness_id": "hikari-runtime",
+      "server_id": "local-kokoro",
+      "capability_uri": "http://127.0.0.1:8880/v1/audio/speech",
+      "sha256_digest": "sha256:0d6aaf5af16ad18371c01c396efc9d2e79726958857a6db090332e62e0219a21"
+    }
+  ]
+}

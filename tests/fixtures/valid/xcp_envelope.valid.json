@@ -1,0 +1,19 @@
+{
+  "schema_version": "psi.xcp/v1.0",
+  "envelope_id": "xcp-20261209-001",
+  "operation_id": "op-xcp-resolve-001",
+  "verb": "xcp.resolve",
+  "writer_kind": "DETERMINISTIC_WATCHER",
+  "source_rank": "VERIFIED_LIVE_STATE",
+  "status": "PROPOSED",
+  "verdict": -32003,
+  "verdict_code": "LOCAL_POLICY_DENIED",
+  "capability_equals_authority": false,
+  "xrd2_suite": "0x11",
+  "post_quantum": true,
+  "recipients": [
+    "age1pq1qygyoy4k0p9v5n8m2k6w3q7r1t4x8z2b5c7d9f1h3j5k6m8n0p2q4r6s8t0"
+  ],
+  "issued_at_utc": "2026-12-09T18:00:00Z",
+  "expires_at_utc": "2026-12-09T18:30:00Z"
+}

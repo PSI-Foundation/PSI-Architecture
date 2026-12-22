@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gts.example/schemas/steward_tick_receipt.v1.schema.json",
+  "title": "Steward Tick Receipt v1",
+  "description": "Redacted, append-only receipt for one Steward supervisor tick. All worker-derived text is redacted before persistence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "receipt_id",
+    "tick_id",
+    "at",
+    "action_class",
+    "summary",
+    "actor",
+    "redacted",
+    "prefix_header_sha256",
+    "policy_decision",
+    "session_id",
+    "cas_turn_count"
+  ],
+  "properties": {
+    "receipt_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "tick_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "action_class": {
+      "type": "string",
+      "enum": ["read", "write", "spawn", "network", "privileged"]
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "actor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "redacted": {
+      "type": "boolean"
+    },
+    "prefix_header_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "policy_decision": {
+      "type": "string",
+      "enum": ["allow", "deny_local", "escalate_needs_human", "skip"]
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "cas_turn_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "proposal_id": {
+      "type": ["string", "null"],
+      "maxLength": 128
+    },
+    "escalated": {
+      "type": "boolean"
+    },
+    "turn_id": {
+      "type": ["string", "null"],
+      "maxLength": 128
+    }
+  }
+}

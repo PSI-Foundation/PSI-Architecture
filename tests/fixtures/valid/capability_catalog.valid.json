@@ -1,0 +1,65 @@
+{
+  "schema_version": "psi.capability_catalog/v1.0",
+  "catalog_id": "gts-ws-01-local-catalog",
+  "updated_at_utc": "2026-11-28T07:52:00Z",
+  "entries": [
+    {
+      "entry_id": "ollama.local.llm",
+      "kind": "brain",
+      "provider": "ollama",
+      "capability_uri": "http://127.0.0.1:11435/v1/chat/completions",
+      "license_spdx": "Apache-2.0",
+      "ip_tier": "TIER_1A_OPEN_CONTRACT",
+      "isolation_boundary": "out_of_process_http_ws",
+      "training_eligible": true,
+      "sha256_digest": "1f3d9c4b8e2a70516c4d8f9e0a1b2c3d4e5f60718293a4b5c6d7e8f901234567",
+      "bundled_in_gts_release": false,
+      "default_enabled": true,
+      "endpoint": {
+        "host": "127.0.0.1",
+        "port": 11435,
+        "protocol": "http"
+      },
+      "notes": "Workstation root NVMe hot LLM tier (/home/operator/.local/share/hikari/models/llm)."
+    },
+    {
+      "entry_id": "kokoro.fastapi.cpu",
+      "kind": "voice_service",
+      "provider": "hikari-runtime",
+      "harness_id": "hikari-runtime",
+      "server_id": "hikari-kokoro",
+      "capability_uri": "http://127.0.0.1:8880/v1/audio/speech",
+      "license_spdx": "Apache-2.0",
+      "ip_tier": "TIER_1A_OPEN_CONTRACT",
+      "isolation_boundary": "out_of_process_http_ws",
+      "training_eligible": true,
+      "sha256_digest": "sha256:0d6aaf5af16ad18371c01c396efc9d2e79726958857a6db090332e62e0219a21",
+      "bundled_in_gts_release": false,
+      "default_enabled": true,
+      "endpoint": {
+        "host": "127.0.0.1",
+        "port": 8880,
+        "protocol": "http"
+      },
+      "notes": "Pinned local image hikari/kokoro-fastapi-cpu:0.6.0-hikari-lang-v2."
+    },
+    {
+      "entry_id": "comfyui.mosaic_restore",
+      "kind": "harness",
+      "provider": "external-quarantine",
+      "capability_uri": "http://127.0.0.1:8188/prompt",
+      "license_spdx": "AGPL-3.0-only",
+      "ip_tier": "TIER_3_QUARANTINED",
+      "isolation_boundary": "out_of_process_http_ws",
+      "training_eligible": false,
+      "sha256_digest": "4c6d8e0f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5",
+      "bundled_in_gts_release": false,
+      "default_enabled": false,
+      "endpoint": {
+        "host": "127.0.0.1",
+        "port": 8188,
+        "protocol": "http"
+      }
+    }
+  ]
+}

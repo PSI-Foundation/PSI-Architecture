@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guildtechnologysolutions.com/schemas/psi/invariants.v1.schema.json",
+  "title": "PSI Read-Only Verification Invariants v1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "invariant_set_id",
+    "plan_digest_sha256",
+    "immutable_test_files",
+    "gate_a_checks",
+    "gate_b_checks",
+    "gate_c_checks",
+    "gate_d_checks",
+    "circuit_breaker"
+  ],
+  "$defs": {
+    "argv_command": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": "psi.invariants/v1.0"
+    },
+    "invariant_set_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "plan_digest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "immutable_test_files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "not": {
+              "pattern": "(^|/)\\.\\.(/|$)"
+            }
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "gate_a_checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "compiler_cmd",
+        "typecheck_cmd",
+        "json_schema_targets"
+      ],
+      "properties": {
+        "compiler_cmd": {
+          "$ref": "#/$defs/argv_command"
+        },
+        "typecheck_cmd": {
+          "$ref": "#/$defs/argv_command"
+        },
+        "json_schema_targets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "data_path",
+              "schema_path"
+            ],
+            "properties": {
+              "data_path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "schema_path": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "gate_b_checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sast_rulesets",
+        "secret_scan_enabled",
+        "psdl_policy_ref",
+        "max_diff_lines"
+      ],
+      "properties": {
+        "sast_rulesets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "secret_scan_enabled": {
+          "const": true
+        },
+        "psdl_policy_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "max_diff_lines": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50000
+        }
+      }
+    },
+    "gate_c_checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit_test_cmd",
+        "negative_test_cmd",
+        "expected_negative_assertions"
+      ],
+      "properties": {
+        "unit_test_cmd": {
+          "$ref": "#/$defs/argv_command"
+        },
+        "negative_test_cmd": {
+          "$ref": "#/$defs/argv_command"
+        },
+        "expected_negative_assertions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "gate_d_checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "tool": {
+          "type": "string",
+          "enum": [
+            "tla+",
+            "kani",
+            "lean4",
+            "hypothesis"
+          ]
+        },
+        "spec_uri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timeout_sec": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        }
+      },
+      "if": {
+        "properties": {
+          "enabled": {
+            "const": true
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "then": {
+        "required": [
+          "tool",
+          "spec_uri",
+          "timeout_sec"
+        ]
+      }
+    },
+    "circuit_breaker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_retries",
+        "on_trip_status"
+      ],
+      "properties": {
+        "max_retries": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "default": 3
+        },
+        "on_trip_status": {
+          "type": "string",
+          "enum": [
+            "unresolved",
+            "failed"
+          ]
+        }
+      }
+    }
+  }
+}

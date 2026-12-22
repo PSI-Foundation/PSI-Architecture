@@ -1,0 +1,45 @@
+version = 1
+SPDX-PackageName = "gts-psi"
+SPDX-PackageSupplier = "Guild Technology Solutions <kyle@guildtechnologysolutions.com>"
+SPDX-PackageDownloadLocation = "https://github.com/Guild-Technology-Solutions/gts-psi"
+
+# Tier 1A: Open Wire Schemas, Security Profiles, Validators, Scripts & Overlay Metadata (100% GTS Owned)
+[[annotations]]
+path = [
+    ".gitignore",
+    "LICENSE",
+    "REUSE.toml",
+    "go/**",
+    "gts_psi/**",
+    "pyproject.toml",
+    "overlay/**",
+    "schemas/**",
+    "scripts/**",
+    "security/security_profile.yaml",
+    "tests/**",
+    "tools/**",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Guild Technology Solutions"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Tier 1A: Architecture Specifications, ADRs, Legal Notices & Boundary Docs (100% GTS Owned)
+[[annotations]]
+path = [
+    "AGENTS.md",
+    "CONTRIBUTING.md",
+    "LICENSE-DOCS",
+    "NOTICE",
+    "README.md",
+    "docs/**",
+    "security/SECURITY_BOUNDARIES.md",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Guild Technology Solutions"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = ["SECURITY.md"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Guild Technology Solutions"
+SPDX-License-Identifier = "CC-BY-4.0"

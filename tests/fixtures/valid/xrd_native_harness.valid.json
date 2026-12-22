@@ -1,0 +1,44 @@
+{
+  "schema_version": "gts.hikari.native_harness.v1",
+  "harness_id": "hikari-native",
+  "display_name": "Hikari Native Standalone Harness",
+  "execution": {
+    "execution_mode": "hikari_native",
+    "bundled_in_gts_release": false,
+    "default_enabled": false,
+    "out_of_process": true,
+    "loopback_only": true,
+    "allow_llm_verified_promotion": false,
+    "training_eligible": false
+  },
+  "boundaries": {
+    "stage_3_federation_enabled": false,
+    "training_unlocked": false,
+    "shell_interpolation": false,
+    "argument_style": "argv_array",
+    "frozen_hold_paths": []
+  },
+  "capability_pins": [
+    {
+      "harness_id": "hikari-native",
+      "server_id": "local",
+      "capability_uri": "tool://native/exec",
+      "sha256_digest": "0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    {
+      "harness_id": "hikari-native",
+      "server_id": "local",
+      "capability_uri": "tool://native/inspect",
+      "sha256_digest": "0000000000000000000000000000000000000000000000000000000000000002"
+    }
+  ],
+  "algorithmic_agility": {
+    "kem_suites": ["0x11", "0x12"],
+    "signature_suites": ["ed25519", "ml-dsa-65"],
+    "aead_suites": ["chacha20-poly1305", "aes-256-gcm"]
+  },
+  "resource_limits": {
+    "max_plain_bytes": 16777216,
+    "max_wrapped_key_bytes": 16384
+  }
+}

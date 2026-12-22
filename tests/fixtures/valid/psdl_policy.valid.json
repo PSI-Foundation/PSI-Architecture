@@ -1,0 +1,43 @@
+{
+  "schema_version": "psi.loom.psdl/v1.0",
+  "policy_id": "pol-psi-wave1-local",
+  "security_profile": "B",
+  "default_effect": "DENY",
+  "conflict_resolution": "FORBID_WINS",
+  "rules": [
+    {
+      "rule_id": "rule-forbid-forensic-holds",
+      "effect": "FORBID",
+      "principals": [
+        "*"
+      ],
+      "actions": [
+        "*"
+      ],
+      "resources": [
+        "/srv/workspace/gts/Hikari/Hikari-Hermes-Pilot/**"
+      ]
+    },
+    {
+      "rule_id": "rule-allow-wave1-worktree",
+      "effect": "ALLOW",
+      "principals": [
+        "agent:psi-ops"
+      ],
+      "actions": [
+        "fs.write",
+        "git.commit"
+      ],
+      "resources": [
+        "/var/lib/gts-ai/worktrees/gts-psi-wave1/**"
+      ],
+      "conditions": {
+        "max_file_bytes": 1048576,
+        "require_clean_git": true,
+        "network_mode": "DENY_ALL",
+        "require_hardware_touch": false,
+        "org_scope_id": "local"
+      }
+    }
+  ]
+}

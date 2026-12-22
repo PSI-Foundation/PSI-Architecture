@@ -1,0 +1,865 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guildtechnologysolutions.com/schemas/psi/gts.psi.assurance_evidence.v1.schema.json",
+  "title": "Guild Assurance Engine (GAE) Evaluation Evidence v1.0",
+  "description": "Tier 1A wire contract for a GAE six-axis evaluation verdict, kept strictly separate from reb_trajectory.v1. The six axes are the four closed predicates (fixed_output, dispatch_authority, named_cessation, recovery_consistency) plus intake_status and evidence_health, with coverage_status recording axis applicability. release_authority_granted is const false: evidence can inform a human merge gate but can never itself grant release authority. No engine, database, UI, or OS API is referenced.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "evaluation_id",
+    "run_id",
+    "recorded_at_utc",
+    "target_bindings",
+    "intake_status",
+    "evidence_health",
+    "coverage_status",
+    "verdict",
+    "candidate_disposition",
+    "release_authority_granted",
+    "blockers",
+    "predicates",
+    "findings",
+    "artifacts",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "gts.psi.assurance_evidence/v1.0"
+    },
+    "evaluation_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "recorded_at_utc": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "target_bindings": {
+      "$ref": "#/$defs/target_bindings"
+    },
+    "intake_status": {
+      "enum": [
+        "VALID",
+        "BLOCKED_INVALID_INTAKE"
+      ]
+    },
+    "evidence_health": {
+      "enum": [
+        "TRUSTED",
+        "BLOCKED_EVIDENCE_INVALID",
+        "INCOMPLETE"
+      ]
+    },
+    "coverage_status": {
+      "enum": [
+        "COMPLETE",
+        "INCOMPLETE",
+        "ALL_NA"
+      ]
+    },
+    "verdict": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNKNOWN",
+        "MANUAL",
+        "WAIVED",
+        "N_A"
+      ]
+    },
+    "candidate_disposition": {
+      "enum": [
+        "evaluation_candidate",
+        "blocked",
+        "unresolved"
+      ]
+    },
+    "release_authority_granted": {
+      "const": false
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/blocker"
+      },
+      "uniqueItems": true
+    },
+    "predicates": {
+      "$ref": "#/$defs/predicates"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      },
+      "uniqueItems": true
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/artifact"
+      },
+      "uniqueItems": true
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/limitation"
+      },
+      "uniqueItems": true
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "coverage_status": {
+            "const": "ALL_NA"
+          },
+          "verdict": {
+            "const": "PASS"
+          }
+        },
+        "required": [
+          "coverage_status",
+          "verdict"
+        ]
+      },
+      "then": {
+        "properties": {
+          "verdict": {
+            "enum": [
+              "FAIL",
+              "UNKNOWN",
+              "MANUAL",
+              "WAIVED",
+              "N_A"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "intake_status": {
+            "const": "BLOCKED_INVALID_INTAKE"
+          }
+        },
+        "required": [
+          "intake_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "verdict": {
+            "enum": [
+              "FAIL",
+              "UNKNOWN",
+              "MANUAL",
+              "WAIVED",
+              "N_A"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_health": {
+            "const": "BLOCKED_EVIDENCE_INVALID"
+          }
+        },
+        "required": [
+          "evidence_health"
+        ]
+      },
+      "then": {
+        "properties": {
+          "verdict": {
+            "enum": [
+              "FAIL",
+              "UNKNOWN",
+              "MANUAL",
+              "WAIVED",
+              "N_A"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "PASS"
+          }
+        },
+        "required": [
+          "verdict"
+        ]
+      },
+      "then": {
+        "properties": {
+          "blockers": {
+            "maxItems": 0
+          },
+          "evidence_health": {
+            "const": "TRUSTED"
+          },
+          "coverage_status": {
+            "const": "COMPLETE"
+          },
+          "predicates": {
+            "properties": {
+              "fixed_output": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "PASS",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "dispatch_authority": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "PASS",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "named_cessation": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "PASS",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "recovery_consistency": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "PASS",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "FAIL"
+          }
+        },
+        "required": [
+          "verdict"
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "properties": {
+              "predicates": {
+                "properties": {
+                  "fixed_output": {
+                    "properties": {
+                      "status": {
+                        "const": "FAIL"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "fixed_output"
+                ]
+              }
+            },
+            "required": [
+              "predicates"
+            ]
+          },
+          {
+            "properties": {
+              "predicates": {
+                "properties": {
+                  "dispatch_authority": {
+                    "properties": {
+                      "status": {
+                        "const": "FAIL"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "dispatch_authority"
+                ]
+              }
+            },
+            "required": [
+              "predicates"
+            ]
+          },
+          {
+            "properties": {
+              "predicates": {
+                "properties": {
+                  "named_cessation": {
+                    "properties": {
+                      "status": {
+                        "const": "FAIL"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "named_cessation"
+                ]
+              }
+            },
+            "required": [
+              "predicates"
+            ]
+          },
+          {
+            "properties": {
+              "predicates": {
+                "properties": {
+                  "recovery_consistency": {
+                    "properties": {
+                      "status": {
+                        "const": "FAIL"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "recovery_consistency"
+                ]
+              }
+            },
+            "required": [
+              "predicates"
+            ]
+          },
+          {
+            "properties": {
+              "intake_status": {
+                "const": "BLOCKED_INVALID_INTAKE"
+              }
+            },
+            "required": [
+              "intake_status"
+            ]
+          },
+          {
+            "properties": {
+              "evidence_health": {
+                "const": "BLOCKED_EVIDENCE_INVALID"
+              }
+            },
+            "required": [
+              "evidence_health"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "predicates": {
+            "properties": {
+              "fixed_output": {
+                "properties": {
+                  "status": {
+                    "const": "FAIL"
+                  }
+                }
+              }
+            },
+            "required": [
+              "fixed_output"
+            ]
+          }
+        },
+        "required": [
+          "predicates"
+        ]
+      },
+      "then": {
+        "properties": {
+          "verdict": {
+            "const": "FAIL"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "predicates": {
+            "properties": {
+              "dispatch_authority": {
+                "properties": {
+                  "status": {
+                    "const": "FAIL"
+                  }
+                }
+              }
+            },
+            "required": [
+              "dispatch_authority"
+            ]
+          }
+        },
+        "required": [
+          "predicates"
+        ]
+      },
+      "then": {
+        "properties": {
+          "verdict": {
+            "const": "FAIL"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "predicates": {
+            "properties": {
+              "named_cessation": {
+                "properties": {
+                  "status": {
+                    "const": "FAIL"
+                  }
+                }
+              }
+            },
+            "required": [
+              "named_cessation"
+            ]
+          }
+        },
+        "required": [
+          "predicates"
+        ]
+      },
+      "then": {
+        "properties": {
+          "verdict": {
+            "const": "FAIL"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "predicates": {
+            "properties": {
+              "recovery_consistency": {
+                "properties": {
+                  "status": {
+                    "const": "FAIL"
+                  }
+                }
+              }
+            },
+            "required": [
+              "recovery_consistency"
+            ]
+          }
+        },
+        "required": [
+          "predicates"
+        ]
+      },
+      "then": {
+        "properties": {
+          "verdict": {
+            "const": "FAIL"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "source_class": {
+      "type": "string",
+      "enum": [
+        "deterministic_oracle",
+        "independent_collector",
+        "provider_report",
+        "candidate_self_report"
+      ]
+    },
+    "epistemic_tag": {
+      "type": "string",
+      "enum": [
+        "VERIFIED",
+        "INFERENCE",
+        "UNKNOWN"
+      ]
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "INFO",
+        "LOW",
+        "MEDIUM",
+        "HIGH",
+        "CRITICAL"
+      ]
+    },
+    "target_bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_id",
+        "target_sha256",
+        "profile_sha256",
+        "config_sha256",
+        "record_sha256"
+      ],
+      "properties": {
+        "target_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "target_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "profile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "config_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "record_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "blocker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blocker_id",
+        "code",
+        "severity",
+        "axis",
+        "source_class",
+        "summary"
+      ],
+      "properties": {
+        "blocker_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[A-Z][A-Z0-9_.-]*$"
+        },
+        "severity": {
+          "$ref": "#/$defs/severity"
+        },
+        "axis": {
+          "type": "string",
+          "enum": [
+            "fixed_output",
+            "dispatch_authority",
+            "named_cessation",
+            "recovery_consistency",
+            "intake",
+            "evidence",
+            "coverage"
+          ]
+        },
+        "source_class": {
+          "$ref": "#/$defs/source_class"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "predicate_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "artifact_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "finding_id",
+        "source_class",
+        "epistemic_tag",
+        "severity",
+        "summary"
+      ],
+      "properties": {
+        "finding_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "source_class": {
+          "$ref": "#/$defs/source_class"
+        },
+        "epistemic_tag": {
+          "$ref": "#/$defs/epistemic_tag"
+        },
+        "severity": {
+          "$ref": "#/$defs/severity"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "predicate_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "artifact_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "uniqueItems": true
+        },
+        "deterministic_watcher": {
+          "type": "boolean"
+        }
+      },
+      "if": {
+        "properties": {
+          "source_class": {
+            "enum": [
+              "provider_report",
+              "candidate_self_report"
+            ]
+          }
+        },
+        "required": [
+          "source_class"
+        ]
+      },
+      "then": {
+        "properties": {
+          "epistemic_tag": {
+            "not": {
+              "const": "VERIFIED"
+            }
+          }
+        }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "sha256",
+        "byte_size"
+      ],
+      "properties": {
+        "artifact_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "byte_size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "media_type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "producer_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "created_at_utc": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "parent_artifact_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "limitation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "limitation_id",
+        "statement"
+      ],
+      "properties": {
+        "limitation_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "severity": {
+          "$ref": "#/$defs/severity"
+        },
+        "mitigation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      }
+    },
+    "predicate_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "predicate_id",
+        "axis",
+        "status",
+        "evidence"
+      ],
+      "properties": {
+        "predicate_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "axis": {
+          "type": "string",
+          "enum": [
+            "fixed_output",
+            "dispatch_authority",
+            "named_cessation",
+            "recovery_consistency"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNKNOWN",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "uniqueItems": true
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "FAIL",
+              "UNKNOWN"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "evidence": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "predicates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fixed_output",
+        "dispatch_authority",
+        "named_cessation",
+        "recovery_consistency"
+      ],
+      "properties": {
+        "fixed_output": {
+          "$ref": "#/$defs/predicate_result"
+        },
+        "dispatch_authority": {
+          "$ref": "#/$defs/predicate_result"
+        },
+        "named_cessation": {
+          "$ref": "#/$defs/predicate_result"
+        },
+        "recovery_consistency": {
+          "$ref": "#/$defs/predicate_result"
+        }
+      }
+    }
+  }
+}

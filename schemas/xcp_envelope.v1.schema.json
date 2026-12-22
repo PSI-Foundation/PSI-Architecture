@@ -1,0 +1,306 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guildtechnologysolutions.com/schemas/psi/xcp_envelope.v1.schema.json",
+  "title": "Xrd Context Protocol (XCP) Envelope v1.0",
+  "description": "Fail-closed Draft 2020-12 envelope for psi.xcp/v1.0. Canonical verdicts: -32003 LOCAL_POLICY_DENIED through -32007 SEMANTIC_CONTRADICTION. LLM_SCRIBE may never promote VERIFIED_LIVE_STATE or ACCEPTED status.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "verb",
+    "writer_kind",
+    "source_rank",
+    "status",
+    "verdict",
+    "capability_equals_authority",
+    "xrd2_suite",
+    "recipients"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "psi.xcp/v1.0"
+    },
+    "envelope_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "operation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "trace_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "parent_envelope_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verb": {
+      "type": "string",
+      "enum": [
+        "xcp.resolve",
+        "xcp.swap",
+        "xcp.compact",
+        "xcp.compile",
+        "xcp.attest",
+        "xcp.pack",
+        "xcp.inspect"
+      ]
+    },
+    "writer_kind": {
+      "type": "string",
+      "enum": [
+        "DETERMINISTIC_WATCHER",
+        "LLM_SCRIBE",
+        "USER_PROVIDED",
+        "RUNTIME_AGENT",
+        "PLATFORM_SCHEDULER",
+        "TOOL_EXECUTOR"
+      ]
+    },
+    "source_rank": {
+      "type": "string",
+      "enum": [
+        "VERIFIED_LIVE_STATE",
+        "CANONICAL_GITHUB_STATE",
+        "USER_PROVIDED",
+        "INFERENCE"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "PROPOSED",
+        "PENDING",
+        "ACCEPTED",
+        "REJECTED",
+        "SUPERSEDED",
+        "ERROR",
+        "COMPLETED"
+      ]
+    },
+    "verdict": {
+      "type": "integer",
+      "enum": [
+        -32003,
+        -32004,
+        -32005,
+        -32006,
+        -32007
+      ]
+    },
+    "verdict_code": {
+      "type": "string",
+      "enum": [
+        "LOCAL_POLICY_DENIED",
+        "APPROVAL_REQUIRED",
+        "CONTEXT_OR_TENANT_MISMATCH",
+        "CAPABILITY_DENIED",
+        "SEMANTIC_CONTRADICTION"
+      ]
+    },
+    "capability_equals_authority": {
+      "const": false
+    },
+    "xrd2_suite": {
+      "type": "string",
+      "enum": [
+        "0x11",
+        "0x12",
+        "XRD2-0x11",
+        "XRD2-0x12"
+      ]
+    },
+    "post_quantum": {
+      "const": true
+    },
+    "recipients": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^age1pq1[0-9a-z]*$"
+          },
+          {
+            "$ref": "#/$defs/age_recipient"
+          }
+        ]
+      }
+    },
+    "age_recipient": {
+      "type": "string",
+      "pattern": "^age1pq1[0-9a-z]*$"
+    },
+    "issued_at_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "expires_at_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "target": {
+      "$ref": "#/$defs/target"
+    },
+    "policy_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "plan_digest_sha256": {
+      "type": "string",
+      "pattern": "^(sha256:)?[0-9a-f]{64}$"
+    },
+    "tool_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "capability_uri": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sha256_digest": {
+      "type": "string",
+      "pattern": "^(sha256:)?[0-9a-f]{64}$"
+    },
+    "operation_kind": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "writer_kind": {
+            "const": "LLM_SCRIBE"
+          }
+        },
+        "required": [
+          "writer_kind"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "properties": {
+                "source_rank": {
+                  "const": "VERIFIED_LIVE_STATE"
+                }
+              },
+              "required": [
+                "source_rank"
+              ]
+            },
+            {
+              "properties": {
+                "status": {
+                  "const": "ACCEPTED"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "age_recipient": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "recipient": {
+          "type": "string",
+          "pattern": "^age1pq1[0-9a-z]*$"
+        },
+        "age_recipient": {
+          "type": "string",
+          "pattern": "^age1pq1[0-9a-z]*$"
+        },
+        "suite": {
+          "type": "string",
+          "minLength": 1
+        },
+        "algorithm": {
+          "type": "string",
+          "minLength": 1
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recipient_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kdf": {
+          "type": "string",
+          "minLength": 1
+        },
+        "aead": {
+          "type": "string",
+          "minLength": 1
+        },
+        "aad": {
+          "type": "string"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "recipient"
+          ]
+        },
+        {
+          "required": [
+            "age_recipient"
+          ]
+        }
+      ]
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "node",
+            "edge",
+            "instruction",
+            "context_packet",
+            "evidence_ledger",
+            "git_commit",
+            "file"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest_sha256": {
+          "type": "string",
+          "pattern": "^(sha256:)?[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

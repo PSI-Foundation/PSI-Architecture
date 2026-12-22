@@ -1,0 +1,30 @@
+Personal Systems Intelligence (PSI) — Open Wire Contracts & Governance Specifications
+Copyright (c) 2026 Guild Technology Solutions. All rights reserved.
+
+1. Separation of IP Title and Outbound License Grants (ADR-IP-0001)
+Guild Technology Solutions ("GTS") retains 100% intellectual property title
+(copyright, patent, and trademark ownership) across all GTS-authored schemas,
+validators, scripts, overlay definitions, and architectural specifications in
+this repository. Outbound licensing under Apache-2.0 (code, schemas, scripts,
+and validators) and CC-BY-4.0 (specifications, ADRs, and documentation) grants
+usage permissions only and never transfers, assigns, or dilutes GTS ownership.
+
+2. Explicit Trademark & Brand Reservation
+Nothing in the Apache License 2.0, Creative Commons Attribution 4.0
+International license, or any companion specification grants permission to use
+any trade names, trademarks, service marks, logos, or product identifiers of
+Guild Technology Solutions, except as strictly necessary for reasonable and
+customary notice describing the origin of the work. Explicitly reserved GTS
+brand identifiers include, without limitation:
+  - Guild Technology Solutions and GTS
+  - Personal Systems Intelligence and PSI
+  - Hikari and Hikari Enterprise
+  - Xrd and Xrd Brain (ConteXt ReDistribution Brain)
+  - Loom and PSDL (Policy & System Description Language)
+  - Guild Assurance
+  - Guild Linux and Guild Environment
+
+3. User & Operator Output Carve-Out
+Operators and users adopting PSI schemas and validators retain full ownership
+of their own local vaults, input datasets, domain prompts, configurations, and
+generated research outputs.

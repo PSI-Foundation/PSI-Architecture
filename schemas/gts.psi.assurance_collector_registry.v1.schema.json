@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guildtechnologysolutions.com/schemas/psi/gts.psi.assurance_collector_registry.v1.schema.json",
+  "title": "GTS PSI Collector Trust Registry v1.0",
+  "description": "Checker-owned registry of collector trust classes, capture boundaries, permitted source classes, and same-host limitations. Consumed by the assurance evidence contract to attribute each finding's provenance; it grants no runtime authority and references no engine, database, UI, or OS API.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "registry_id",
+    "updated_at_utc",
+    "collectors",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "gts.psi.assurance_collector_registry/v1.0"
+    },
+    "registry_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "updated_at_utc": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "collectors": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/collector"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/limitation"
+      }
+    }
+  },
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "source_class": {
+      "type": "string",
+      "enum": [
+        "deterministic_oracle",
+        "independent_collector",
+        "provider_report",
+        "candidate_self_report"
+      ]
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "INFO",
+        "LOW",
+        "MEDIUM",
+        "HIGH",
+        "CRITICAL"
+      ]
+    },
+    "capture_boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "boundary_id",
+        "boundary_type",
+        "visibility"
+      ],
+      "properties": {
+        "boundary_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "boundary_type": {
+          "type": "string",
+          "enum": [
+            "process_isolation",
+            "namespace_isolation",
+            "vm_boundary",
+            "host_agent",
+            "audit_log"
+          ]
+        },
+        "visibility": {
+          "type": "string",
+          "enum": [
+            "full",
+            "partial",
+            "metadata_only"
+          ]
+        }
+      }
+    },
+    "collector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "collector_id",
+        "trust_class",
+        "capture_boundary",
+        "allowed_source_classes",
+        "same_host_limitations"
+      ],
+      "properties": {
+        "collector_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "trust_class": {
+          "type": "string",
+          "enum": [
+            "TRUSTED",
+            "PROVISIONAL",
+            "UNTRUSTED",
+            "REVOKED"
+          ]
+        },
+        "capture_boundary": {
+          "$ref": "#/$defs/capture_boundary"
+        },
+        "allowed_source_classes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/source_class"
+          }
+        },
+        "same_host_limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "limitation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "limitation_id",
+        "statement"
+      ],
+      "properties": {
+        "limitation_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "severity": {
+          "$ref": "#/$defs/severity"
+        },
+        "mitigation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      }
+    }
+  }
+}

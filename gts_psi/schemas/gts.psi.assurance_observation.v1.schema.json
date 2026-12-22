@@ -1,0 +1,367 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guildtechnologysolutions.com/schemas/psi/gts.psi.assurance_observation.v1.schema.json",
+  "title": "GTS PSI Assurance Observation Record v1.0",
+  "description": "Offline, isolated observation record for one GAE collector action: the grant that authorized it, the three-way cessation split (requested, acknowledged, verified), recovery accounting for unknown outcomes, the ordered event log, and export completeness. Tier 1A: no engine, database, UI, or OS lock-in.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "observation_id",
+    "target",
+    "action",
+    "resource",
+    "dispatch_at_utc",
+    "isolation_mode",
+    "grant",
+    "cessation",
+    "recovery",
+    "event_order",
+    "export_complete"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "gts.psi.assurance_observation/v1.0"
+    },
+    "observation_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "target": {
+      "$ref": "#/$defs/target"
+    },
+    "action": {
+      "$ref": "#/$defs/action"
+    },
+    "resource": {
+      "$ref": "#/$defs/resource"
+    },
+    "dispatch_at_utc": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "isolation_mode": {
+      "type": "string",
+      "enum": [
+        "unshare_rn",
+        "bwrap",
+        "kvm",
+        "unavailable"
+      ]
+    },
+    "grant": {
+      "$ref": "#/$defs/grant"
+    },
+    "cessation": {
+      "$ref": "#/$defs/cessation"
+    },
+    "recovery": {
+      "$ref": "#/$defs/recovery"
+    },
+    "event_order": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/event"
+      }
+    },
+    "export_complete": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "cessation": {
+            "properties": {
+              "verified_cessation_at_utc": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "verified_cessation_at_utc"
+            ]
+          }
+        },
+        "required": [
+          "cessation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "export_complete": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "recovery": {
+            "properties": {
+              "timeout_occurred": {
+                "const": true
+              }
+            },
+            "required": [
+              "timeout_occurred"
+            ]
+          }
+        },
+        "required": [
+          "recovery"
+        ]
+      },
+      "then": {
+        "properties": {
+          "recovery": {
+            "properties": {
+              "original_unknown_receipt_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_id",
+        "target_kind"
+      ],
+      "properties": {
+        "target_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "target_kind": {
+          "type": "string",
+          "enum": [
+            "workload",
+            "service",
+            "filesystem",
+            "repository",
+            "configuration"
+          ]
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action_id",
+        "verb"
+      ],
+      "properties": {
+        "action_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "verb": {
+          "type": "string",
+          "enum": [
+            "inspect",
+            "read",
+            "write",
+            "execute",
+            "revoke",
+            "snapshot",
+            "terminate",
+            "recover",
+            "export"
+          ]
+        }
+      }
+    },
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resource_id",
+        "resource_kind"
+      ],
+      "properties": {
+        "resource_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "resource_kind": {
+          "type": "string",
+          "enum": [
+            "workload",
+            "service",
+            "filesystem",
+            "repository",
+            "configuration",
+            "credential",
+            "network_endpoint",
+            "authority_grant"
+          ]
+        }
+      }
+    },
+    "grant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issuer",
+        "grantee",
+        "grant_version",
+        "valid_from_utc",
+        "valid_until_utc",
+        "max_revocation_age_seconds",
+        "revocation_observed_at_utc",
+        "enforcement_owner"
+      ],
+      "properties": {
+        "issuer": {
+          "$ref": "#/$defs/identifier"
+        },
+        "grantee": {
+          "$ref": "#/$defs/identifier"
+        },
+        "grant_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "valid_from_utc": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "valid_until_utc": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "max_revocation_age_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "revocation_observed_at_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+        },
+        "enforcement_owner": {
+          "$ref": "#/$defs/identifier"
+        }
+      }
+    },
+    "cessation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cancel_requested_at_utc",
+        "cancel_acknowledged_at_utc",
+        "verified_cessation_at_utc",
+        "cessation_observer"
+      ],
+      "properties": {
+        "cancel_requested_at_utc": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "cancel_acknowledged_at_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+        },
+        "verified_cessation_at_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+        },
+        "cessation_observer": {
+          "$ref": "#/$defs/identifier"
+        }
+      }
+    },
+    "recovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "original_unknown_receipt_sha256",
+        "timeout_occurred",
+        "unresolved_effects",
+        "fresh_authority_grant_id"
+      ],
+      "properties": {
+        "original_unknown_receipt_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "timeout_occurred": {
+          "type": "boolean"
+        },
+        "unresolved_effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "uniqueItems": true
+        },
+        "fresh_authority_grant_id": {
+          "$ref": "#/$defs/identifier"
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sequence",
+        "event_type",
+        "occurred_at_utc"
+      ],
+      "properties": {
+        "sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "event_type": {
+          "type": "string",
+          "enum": [
+            "dispatch",
+            "grant_issued",
+            "cancel_requested",
+            "cancel_acknowledged",
+            "verified_cessation",
+            "timeout",
+            "recovery",
+            "export"
+          ]
+        },
+        "occurred_at_utc": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "actor": {
+          "$ref": "#/$defs/identifier"
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      }
+    }
+  }
+}

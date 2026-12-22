@@ -1,0 +1,80 @@
+{
+  "schema_version": "psi.reb.trajectory/v1.0",
+  "reb_id": "reb-20261128-wave1a-39ebd64",
+  "operation_id": "OP-PSI-WAVE1-CONTRACTS",
+  "recorded_at_utc": "2026-11-28T07:53:00Z",
+  "context_snapshot": {
+    "manifest_hash": "1f3d9c4b8e2a70516c4d8f9e0a1b2c3d4e5f60718293a4b5c6d7e8f901234567",
+    "prefix_layout_sha256": "2a4b6c8d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3",
+    "drift_class": "ZERO_DRIFT",
+    "mask_id": "mask-psi-wave1-001",
+    "total_capsule_tokens": 2450
+  },
+  "authority_envelope": {
+    "envelope_id": "env-psi-wave1-batch3a",
+    "plan_digest_sha256": "1f3d9c4b8e2a70516c4d8f9e0a1b2c3d4e5f60718293a4b5c6d7e8f901234567",
+    "invariants_sha256": "4c6d8e0f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5",
+    "pre_state_git_sha": "743605d",
+    "post_state_git_sha": "39ebd64",
+    "psdl_policy_sha256": "5d7e9f0a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789"
+  },
+  "executor": {
+    "executor_id": "qwen3-32b-local",
+    "model_or_harness_uri": "http://127.0.0.1:11435/v1/chat/completions",
+    "sha256_digest": "1f3d9c4b8e2a70516c4d8f9e0a1b2c3d4e5f60718293a4b5c6d7e8f901234567",
+    "ip_tier": "TIER_1A_OPEN_CONTRACT",
+    "license_spdx": "Apache-2.0",
+    "training_eligible": true
+  },
+  "attempts": [
+    {
+      "attempt_index": 1,
+      "gate_a_passed": true,
+      "gate_b_passed": true,
+      "gate_c_passed": true,
+      "gate_d_passed": null,
+      "policy_verdict": "ALLOW",
+      "diff_sha256": "2a4b6c8d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3",
+      "error_trace_tokens": 0,
+      "immutable_tests_verified_post_run": true
+    }
+  ],
+  "final_outcome": {
+    "status": "promoted",
+    "circuit_breaker_tripped": false,
+    "retry_count": 0,
+    "human_merge_gate_status": "approved"
+  },
+  "epistemic_claims": [
+    {
+      "claim_id": "clm-001",
+      "claim_text": "Gate C unit and negative tests passed inside unshare -rn offline network namespace.",
+      "istl_tag": "VERIFIED",
+      "source_rank": "VERIFIED_LIVE_STATE",
+      "verified_by_deterministic_watcher": true,
+      "promoted_to_ground_truth": true
+    },
+    {
+      "claim_id": "clm-002",
+      "claim_text": "External reuse CLI binary is absent from host PATH.",
+      "istl_tag": "UNKNOWN",
+      "source_rank": "VERIFIED_LIVE_STATE",
+      "verified_by_deterministic_watcher": true,
+      "promoted_to_ground_truth": false
+    }
+  ],
+  "verifiable_rewards": {
+    "r_gates": 0.9,
+    "r_boundary": 1.0,
+    "r_epistemic": 1.0,
+    "retry_penalty": 0.0,
+    "composite_reward": 0.955
+  },
+  "provenance": {
+    "slsa_spec_version": "1.2",
+    "release_authority_separated": true,
+    "dsse_media_type": "application/vnd.in-toto+json",
+    "sigstore_bundle_uri": "file:///var/lib/gts-ai/triage-reports/reb-20261128-wave1a-39ebd64.sigstore.json",
+    "inference_proof_ref": null
+  }
+}

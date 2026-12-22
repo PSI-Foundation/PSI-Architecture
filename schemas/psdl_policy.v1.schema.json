@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guildtechnologysolutions.com/schemas/psi/psdl_policy.v1.schema.json",
+  "title": "Loom PSDL Policy v1.0 & Decision Receipt",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/psdl_policy_v1"
+    },
+    {
+      "$ref": "#/$defs/psdl_decision_v1"
+    }
+  ],
+  "$defs": {
+    "psdl_policy_v1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "policy_id",
+        "security_profile",
+        "default_effect",
+        "rules"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "psi.loom.psdl/v1.0"
+        },
+        "policy_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "security_profile": {
+          "type": "string",
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        "default_effect": {
+          "const": "DENY"
+        },
+        "conflict_resolution": {
+          "const": "FORBID_WINS",
+          "default": "FORBID_WINS"
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rule_id",
+              "effect",
+              "principals",
+              "actions",
+              "resources"
+            ],
+            "properties": {
+              "rule_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "effect": {
+                "type": "string",
+                "enum": [
+                  "ALLOW",
+                  "FORBID",
+                  "REQUIRE_APPROVAL"
+                ]
+              },
+              "principals": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "actions": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "resources": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "conditions": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "max_file_bytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "require_clean_git": {
+                    "type": "boolean"
+                  },
+                  "network_mode": {
+                    "type": "string",
+                    "enum": [
+                      "DENY_ALL",
+                      "ALLOWLIST_ONLY"
+                    ]
+                  },
+                  "require_hardware_touch": {
+                    "type": "boolean"
+                  },
+                  "org_scope_id": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "blast_tier": {
+                "type": "string",
+                "enum": [
+                  "TIER_0_LOCAL_ONLY",
+                  "TIER_1_WORKTREE_SCOPED",
+                  "TIER_2_SERVICE_SCOPED",
+                  "TIER_3_EXTERNAL_CONSEQUENCE"
+                ]
+              },
+              "external_consequence": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "allow_llm_override": {
+                "const": false
+              }
+            },
+            "if": {
+              "properties": {
+                "effect": {
+                  "const": "ALLOW"
+                }
+              },
+              "required": [
+                "effect"
+              ]
+            },
+            "then": {
+              "properties": {
+                "principals": {
+                  "items": {
+                    "not": {
+                      "const": "*"
+                    }
+                  }
+                },
+                "actions": {
+                  "items": {
+                    "not": {
+                      "anyOf": [
+                        {
+                          "const": "*"
+                        },
+                        {
+                          "pattern": "^shell\\.execute\\s*\\(\\s*\\*\\s*\\)$"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "psdl_decision_v1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "decision_id",
+        "envelope_id",
+        "verdict",
+        "matched_rule_ids",
+        "evaluated_at_utc",
+        "policy_sha256"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "psi.loom.psdl_decision/v1.0"
+        },
+        "decision_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "envelope_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "ALLOW",
+            "LOCAL_POLICY_DENIED",
+            "CONTEXT_OR_TENANT_MISMATCH",
+            "APPROVAL_REQUIRED"
+          ]
+        },
+        "matched_rule_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "evaluated_at_utc": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+        },
+        "policy_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "blast_tier": {
+          "type": "string",
+          "enum": [
+            "TIER_0_LOCAL_ONLY",
+            "TIER_1_WORKTREE_SCOPED",
+            "TIER_2_SERVICE_SCOPED",
+            "TIER_3_EXTERNAL_CONSEQUENCE"
+          ]
+        },
+        "external_consequence": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        }
+      }
+    }
+  }
+}
