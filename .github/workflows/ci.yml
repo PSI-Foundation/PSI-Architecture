@@ -102,7 +102,8 @@ jobs:
             echo "::error::node_modules found"; exit 1
           fi
           diff -r schemas gts_psi/schemas
-          if grep -RInE --exclude-dir=.git --exclude=ci.yml               '(/home/[A-Za-z0-9._-]+|/storage/AI|gts-ws-01|GuildNAS|VM103|192\.168\.[0-9]+\.[0-9]+|Guild-Technology-Solutions/gts-psi|GannoK/gts-psi|GannoK/psi-architecture)' .; then
+          # Static hygiene check only: no GitHub event data is interpolated here.
+          if grep -RInE --exclude-dir=.git --exclude=ci.yml               '(/home/[A-Za-z0-9._-]+|/storage/[A]I|gts-ws-0[1]|GuildNAS|VM103|192\.168\.[0-9]+\.[0-9]+|Guild-Technology-Solutions/gts-psi|GannoK/gts-psi|GannoK/psi-architecture)' .; then
             echo "::error::workstation path, internal host, or stale org URL found"
             exit 1
           fi

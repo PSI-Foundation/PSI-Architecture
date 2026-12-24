@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gts.example/schemas/steward_deepen_proposal.v1.schema.json",
+  "title": "Hikari Steward Deterministic Stall-to-Deepen Proposal v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "proposal_id",
+    "session_id",
+    "transport_lane",
+    "stall_trigger",
+    "cas_binding",
+    "authority_binding",
+    "workplan_delta",
+    "four_part_deepening",
+    "action_class",
+    "rewritten_worker_directive",
+    "planner_isolation",
+    "istl_tag",
+    "created_at_utc"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "hikari.steward_deepen_proposal.v1"
+    },
+    "proposal_id": {
+      "type": "string",
+      "pattern": "^sdp-[a-f0-9]{16,32}$"
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{6,128}$"
+    },
+    "transport_lane": {
+      "type": "string",
+      "enum": [
+        "lane_a_headless_api",
+        "lane_a_local_architect",
+        "lane_b_scrubbed_web_relay"
+      ]
+    },
+    "stall_trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trigger_kind",
+        "consecutive_failure_count",
+        "quiet_seconds",
+        "auto_nudge_index"
+      ],
+      "properties": {
+        "trigger_kind": {
+          "type": "string",
+          "enum": [
+            "tool_loop_hard_stop",
+            "repeated_gate_failure_no_diff_advance",
+            "quiet_idle_incomplete_allowlist",
+            "operator_manual_relay"
+          ]
+        },
+        "consecutive_failure_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "quiet_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 604800
+        },
+        "auto_nudge_index": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "failure_signature_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        }
+      }
+    },
+    "cas_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expected_turn_count",
+        "expected_last_message_sha256",
+        "transcript_nonce"
+      ],
+      "properties": {
+        "expected_turn_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "expected_last_message_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "transcript_nonce": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{32}$"
+        }
+      }
+    },
+    "authority_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cell_lease_id",
+        "capability_envelope_id",
+        "envelope_sha256",
+        "approves_pending_tools",
+        "network_egress_mode"
+      ],
+      "properties": {
+        "cell_lease_id": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 128
+        },
+        "capability_envelope_id": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 128
+        },
+        "envelope_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "approves_pending_tools": {
+          "const": false
+        },
+        "network_egress_mode": {
+          "const": "DENY_ALL"
+        }
+      }
+    },
+    "workplan_delta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base_git_sha",
+        "head_git_sha",
+        "completed_allowlist_files",
+        "remaining_allowlist_files",
+        "failing_gates"
+      ],
+      "properties": {
+        "base_git_sha": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{7,40}$"
+        },
+        "head_git_sha": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{7,40}$"
+        },
+        "completed_allowlist_files": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_./-]+$",
+            "maxLength": 240
+          }
+        },
+        "remaining_allowlist_files": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_./-]+$",
+            "maxLength": 240
+          }
+        },
+        "failing_gates": {
+          "type": "array",
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "ruff",
+              "mypy",
+              "pytest",
+              "tsc",
+              "vitest",
+              "vite_build",
+              "reuse_lint",
+              "validate_security_profile"
+            ]
+          }
+        }
+      }
+    },
+    "four_part_deepening": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expert_structural_move",
+        "raw_primary_material",
+        "specific_method_or_tool",
+        "external_falsifiable_proof"
+      ],
+      "properties": {
+        "expert_structural_move": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 800
+        },
+        "raw_primary_material": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 600
+        },
+        "specific_method_or_tool": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 600
+        },
+        "external_falsifiable_proof": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 600
+        }
+      }
+    },
+    "action_class": {
+      "type": "string",
+      "enum": [
+        "plan_clarification",
+        "bounded_worktree_continuation"
+      ]
+    },
+    "rewritten_worker_directive": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 3200
+    },
+    "planner_isolation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "planner_tools_enabled",
+        "web_search_grounding_enabled",
+        "external_clean_scrubbed",
+        "ghost_turns_stripped"
+      ],
+      "properties": {
+        "planner_tools_enabled": {
+          "const": false
+        },
+        "web_search_grounding_enabled": {
+          "const": false
+        },
+        "external_clean_scrubbed": {
+          "const": true
+        },
+        "ghost_turns_stripped": {
+          "const": true
+        }
+      }
+    },
+    "istl_tag": {
+      "const": "INFERENCE"
+    },
+    "created_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

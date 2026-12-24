@@ -10,7 +10,7 @@
 - Enforce **Rule IP-01** (permissive SPDX in-process allowlist only), **Rule IP-02** (zero copyleft linking, vendoring, or submodules), **Rule IP-03** (out-of-process stateless `hikari_handoff.v1` execution for Tier 3 tools), **Rule IP-04** (`bundled_in_gts_release: false` and `default_enabled: false` for Tier 3), and `training_eligible: false` whenever upstream terms restrict derivative training.
 
 ## 3. Storage, Secret & Forensic Hygiene
-- Place all temporary git worktrees, virtual environments, caches, and agent profiles under `/var/lib/psi` rather than `/`. Keep hot local model directories on root NVMe untouched unless explicitly instructed by the operator.
+- Place all temporary git worktrees, virtual environments, caches, and agent profiles under a dedicated workspace root rather than `/`. Keep hot local model directories on root NVMe untouched unless explicitly instructed by the operator.
 - **Frozen Forensic Holds (`EXCLUDED_FORENSIC_PATHS`):** Never mount, edit, lint, index, or inject templates into `F02`, `F05`, `F07`, `F08`, `native`, or `Hikari-Hermes-Pilot`. Treat historical `CODEX-UNREBASED-HOLD` checkouts as strictly read-only.
 - Never inspect, print, or stage secret files, environment credential files, SSH/GPG keys, or recovery keys. Keep agent memory and skill modifications gated behind explicit manual operator approval.
 

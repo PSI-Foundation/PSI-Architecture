@@ -1,0 +1,11 @@
+{
+  "schema": "gts.ed25519.strict_vectors/v1",
+  "vectors": [
+    {"id": "pk_identity", "expected_error": "E_ED25519_SMALL_ORDER_POINT"},
+    {"id": "pk_order2", "expected_error": "E_ED25519_SMALL_ORDER_POINT"},
+    {"id": "pk_minus_zero_x", "expected_error": "E_ED25519_MINUS_ZERO_X"},
+    {"id": "pk_y_ge_p", "expected_error": "E_ED25519_NONCANONICAL_Y"},
+    {"id": "r_small_order", "expected_error": "E_ED25519_SMALL_ORDER_POINT"},
+    {"id": "s_ge_l", "expected_error": "E_ED25519_SCALAR_OUT_OF_RANGE"}
+  ]
+}

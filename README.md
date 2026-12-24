@@ -32,7 +32,7 @@ A model is not a PSI. Neural weights are stateless, interchangeable cognitive co
 7. `security/SECURITY_BOUNDARIES.md` — active trust-boundary topology and compromise containment.
 8. `SECURITY.md`, `CONTRIBUTING.md`, and `CODE_OF_CONDUCT.md` — disclosure, contribution, and community norms.
 
-## 21-schema catalog
+## 22-schema catalog
 
 All schemas are Draft 2020-12 JSON Schema documents. Both `schemas/` and `gts_psi/schemas/` carry byte-exact parity.
 
@@ -52,13 +52,14 @@ All schemas are Draft 2020-12 JSON Schema documents. Both `schemas/` and `gts_ps
 | 12 | `hikari.plugin_manifest.v1.schema.json` | Plugin manifest |
 | 13 | `invariants.v1.schema.json` | Read-only Stage 2 invariants |
 | 14 | `psdl_policy.v1.schema.json` | PSDL rule document |
-| 15 | `reb_trajectory.v1.schema.json` | Signed execution trajectory |
-| 16 | `steward_learning_rule.v1.schema.json` | Staged StewardLearningRule |
-| 17 | `steward_tick_receipt.v1.schema.json` | Steward tick receipt |
-| 18 | `xcp_envelope.v1.schema.json` | Cross-protocol identity envelope |
-| 19 | `xrd_adapter_capabilities.v1.schema.json` | Adapter capability manifest |
-| 20 | `xrd_context_mask.v1.schema.json` | Scoped context projection |
-| 21 | `xrd_native_harness.v1.schema.json` | Native harness descriptor |
+|| 15 | `reb_trajectory.v1.schema.json` | Signed execution trajectory |
+|| 16 | `steward_deepen_proposal.v1.schema.json` | Staged deepen proposal |
+|| 17 | `steward_learning_rule.v1.schema.json` | Staged StewardLearningRule |
+|| 18 | `steward_tick_receipt.v1.schema.json` | Steward tick receipt |
+|| 19 | `xcp_envelope.v1.schema.json` | Cross-protocol identity envelope |
+|| 20 | `xrd_adapter_capabilities.v1.schema.json` | Adapter capability manifest |
+|| 21 | `xrd_context_mask.v1.schema.json` | Scoped context projection |
+|| 22 | `xrd_native_harness.v1.schema.json` | Native harness descriptor |
 
 ## Offline quickstart
 
@@ -72,7 +73,7 @@ go vet ./...
 go test -v ./...
 
 # Python unit and adversarial negative tests (offline)
-python3 -m unittest discover -s tests -v
+python3 -m pytest -q
 
 # Security/IP profile and REUSE enforcement
 python3 tools/validate_security_profile.py --repo-root . --require-reuse-cli
@@ -116,7 +117,7 @@ packages/gts-psi/
   go/                 Go contracts, exit codes, plan digest, policy gate, native harness
   gts_psi/            Python package, bundled schemas, strict JSON loader
   invariants/         Read-only invariant contracts
-  schemas/            21 Draft 2020-12 schemas (mirrored byte-exactly in gts_psi/schemas/)
+  schemas/            22 Draft 2020-12 schemas (mirrored byte-exactly in gts_psi/schemas/)
   security/           Security boundaries and machine profile
   scripts/            Offline audit and Setup C exporter helpers
   tests/              Unit, negative, schema, and docs-contract tests
