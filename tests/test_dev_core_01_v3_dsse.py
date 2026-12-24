@@ -154,7 +154,7 @@ class DevCore01V3DsseTests(unittest.TestCase):
             "plan_digest_sha256": "a" * 64,
             "pre_state_git_sha": "c2acb68",
             "invariants_sha256": "b" * 64,
-            "allowed_write_roots": ["/var/lib/gts-ai/worktrees/lane2-dev-core-xrd-01"],
+            "allowed_write_roots": ["/var/lib/psi/worktrees/lane2-dev-core-xrd-01"],
             "network_egress": "DENY_ALL",
             "dsse_envelope": dsse_envelope,
         }

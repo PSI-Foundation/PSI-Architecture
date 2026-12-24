@@ -1,7 +1,7 @@
 version = 1
-SPDX-PackageName = "gts-psi"
+SPDX-PackageName = "PSI-Architecture"
 SPDX-PackageSupplier = "Guild Technology Solutions <kyle@guildtechnologysolutions.com>"
-SPDX-PackageDownloadLocation = "https://github.com/Guild-Technology-Solutions/gts-psi"
+SPDX-PackageDownloadLocation = "https://github.com/PSI-Foundation/PSI-Architecture"
 
 # Tier 1A: Open Wire Schemas, Security Profiles, Validators, Scripts & Overlay Metadata (100% GTS Owned)
 [[annotations]]
@@ -11,6 +11,8 @@ path = [
     "REUSE.toml",
     "go/**",
     "gts_psi/**",
+    "invariants/**",
+    ".github/**",
     "pyproject.toml",
     "overlay/**",
     "schemas/**",
@@ -27,6 +29,8 @@ SPDX-License-Identifier = "Apache-2.0"
 [[annotations]]
 path = [
     "AGENTS.md",
+    "CHANGELOG.md",
+    "CODE_OF_CONDUCT.md",
     "CONTRIBUTING.md",
     "LICENSE-DOCS",
     "NOTICE",

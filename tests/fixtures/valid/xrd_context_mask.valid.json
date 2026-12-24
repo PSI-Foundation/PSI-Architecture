@@ -12,7 +12,7 @@
   },
   "filesystem_mounts": [
     {
-      "host_path": "/var/lib/gts-ai/worktrees/gts-psi-wave1",
+      "host_path": "/var/lib/psi/worktrees/gts-psi-wave1",
       "mount_path": "/workspace/gts-psi",
       "mode": "RW",
       "glob_excludes": [
@@ -23,7 +23,7 @@
       ]
     },
     {
-      "host_path": "/home/operator/.local/share/hikari/models/speech",
+      "host_path": "/workspace/.local/share/hikari/models/speech",
       "mount_path": "/models/speech",
       "mode": "RO",
       "glob_excludes": [

@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: 2026 Guild Technology Solutions
+# SPDX-License-Identifier: CC-BY-4.0
+name: Bug report
+description: Report a reproducible defect in the PSI schema, validator, or Go contracts
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Do not include secrets, credential
+        stores, or frozen forensic holds (`F02`, `F05`, `F07`, `F08`, `native`,
+        `Hikari-Hermes-Pilot`).
+  - type: input
+    id: version
+    attributes:
+      label: Version / commit
+      description: Tag, commit SHA, or `gts-psi --version` output
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproducer
+      description: Minimal command, schema, or fixture that triggers the defect
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the full error output and exit code
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - label: I confirmed the issue reproduces offline with `unshare -rn`
+          required: false

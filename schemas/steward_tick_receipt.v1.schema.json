@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://gts.example/schemas/steward_tick_receipt.v1.schema.json",
+  "$id": "https://guildtechnologysolutions.com/schemas/psi/steward_tick_receipt.v1.schema.json",
   "title": "Steward Tick Receipt v1",
   "description": "Redacted, append-only receipt for one Steward supervisor tick. All worker-derived text is redacted before persistence.",
   "type": "object",

@@ -1,6 +1,6 @@
-# Contributing to Personal Systems Intelligence (`gts-psi`)
+# Contributing to PSI-Architecture (`gts-psi`)
 
-`gts-psi` is the canonical **Tier 1A Open Wire Contract & Governance** repository governed by `ADR-IP-0001` and `ADR-SEC-0000`.
+`gts-psi` is the canonical **Tier 1A Open Wire Contract & Governance** repository of the PSI Foundation, governed by `ADR-IP-0001` and `ADR-SEC-0000`.
 
 ## 1. Inbound GTS Contributor License Agreement (CLA) Requirement
 

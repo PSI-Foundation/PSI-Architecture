@@ -27,7 +27,7 @@ Never commit or expose:
 
 ## Reporting and Disclosure
 
-If you discover a security vulnerability affecting this repository, report it privately via GitHub's [Security tab](https://github.com/GannoK/gts-psi/security) using private vulnerability reporting when enabled. Non-sensitive schema, validation, or boundary defects may be reported through [GitHub Issues](https://github.com/GannoK/gts-psi/issues).
+If you discover a security vulnerability affecting this repository, report it privately via GitHub's [Security tab](https://github.com/PSI-Foundation/PSI-Architecture/security) using private vulnerability reporting when enabled. Non-sensitive schema, validation, or boundary defects may be reported through [GitHub Issues](https://github.com/PSI-Foundation/PSI-Architecture/issues).
 
 ### Vulnerability Response Timeline
 

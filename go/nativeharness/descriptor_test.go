@@ -45,7 +45,7 @@ func TestValidateDescriptorPositiveAndNegative(t *testing.T) {
 		t.Fatalf("expected valid descriptor, got errors: %v", errs)
 	}
 
-	badHold := CheckFrozenHolds("/var/lib/gts-ai/F05/work", "linux-recovery1/../escape")
+	badHold := CheckFrozenHolds("/var/lib/psi/F05/work", "linux-recovery1/../escape")
 	if len(badHold) < 2 {
 		t.Fatalf("expected frozen hold & traversal violations, got: %v", badHold)
 	}

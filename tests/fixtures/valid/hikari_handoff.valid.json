@@ -6,12 +6,12 @@
   "transport": "http",
   "input_artifact_uris": [
     {
-      "uri": "file:///var/lib/gts-ai/models/sample_input_0001.png",
+      "uri": "file:///var/lib/psi/models/sample_input_0001.png",
       "sha256": "2a4b6c8d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3",
       "media_type": "image/png"
     }
   ],
-  "output_staging_dir": "/var/lib/gts-ai/triage-reports",
+  "output_staging_dir": "/var/lib/psi/triage-reports",
   "timeout_sec": 300,
   "job_parameters": {
     "denoise_strength": 0.35,

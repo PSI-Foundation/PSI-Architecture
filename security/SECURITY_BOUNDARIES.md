@@ -12,7 +12,7 @@ Compromise or hallucination of any external AI model, agent harness, or untruste
 
 ## 2. Active Trust Boundary Topology
 
-- **[Slot 1] Caller / Initiator:** Local operator CLI, CI runner, or isolated agent harness operating inside a dedicated `/storage` Git worktree.
+- **[Slot 1] Caller / Initiator:** Local operator CLI, CI runner, or isolated agent harness operating inside an isolated Git worktree.
 - **[Slot 2] Transport / Conduit:** Local filesystem files and schema-validated JSON/YAML wire artifacts (`schemas/*.v1.schema.json`), treated as untrusted inputs until validated.
 - **[Slot 3] Authoritative Local Policy Enforcer:** `tools/validate_security_profile.py` (fail-closed Draft 2020-12 schema, 10-rule `ADR-SEC-0000` disposition, `ADR-IP-0001` license airlock, and forensic-hold gatekeeper) paired downstream with Loom (`psdl_policy.v1` -> Apache-2.0 Cedar + Linux Landlock LSM / `seccomp-bpf`).
 - **[Slot 4] Scoped Executor:** Argument-array (`shell=False`) Python verification scripts and read-only POSIX repository auditors (`scripts/audit-repos-readonly.sh`) running with `DENY_ALL` network egress.
@@ -32,5 +32,4 @@ Compromise or hallucination of any external AI model, agent harness, or untruste
 | `schemas/*.v1.schema.json` (Malformed or permissive schema edit) | Downstream payload typo or unexpected field acceptance if merged unchecked | `"additionalProperties": false` mandate, Draft 2020-12 meta-validation, negative fixture tests in Gate C, and Stage 4 Human Merge Gate |
 | `tools/validate_security_profile.py` (Validator tamper attempt) | Weakened CI check inside an untrusted branch or ephemeral sandbox | Validator and `immutable_test_files` mounted `MS_RDONLY` with pre/post SHA-256 verification during Stage 3 4-Gate execution (`invariants.v1`) |
 | `scripts/audit-repos-readonly.sh` (Audit script modification) | False-clean status report or unintended workspace traversal | Read-only git plumbing commands only, `EXCLUDED_FORENSIC_PATHS` guard, and independent commit SHA verification (`SEC-BOUND-0005`) |
-| `overlay/` (Portage overlay metadata / future ebuild definitions) | Malformed overlay layout or unapproved package dependency metadata | Thin-manifest Portage layout (`masters = gentoo`), `REUSE.toml` Apache-2.0 check, and downstream `Guild-Linux` GPG `binpkg-signing` |
-| Untrusted Agent Harness / External PR Input (Slot 1 Caller) | Attempted scope creep outside `gts-psi`, copyleft injection, or secret exposure | Isolated `/storage` worktree `allowed_write_roots`, `DENY_ALL` offline test namespace, `IP-01`/`IP-02` manifest scanner, and GTS CLA gate |
+| Untrusted Agent Harness / External PR Input (Slot 1 Caller) | Attempted scope creep outside `gts-psi`, copyleft injection, or secret exposure | Isolated worktree `allowed_write_roots`, `DENY_ALL` offline test namespace, `IP-01`/`IP-02` manifest scanner, and GTS CLA gate |

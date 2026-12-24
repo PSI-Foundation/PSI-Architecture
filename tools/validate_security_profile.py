@@ -662,7 +662,7 @@ CANONICAL_GTS_PSI_DOCS: tuple[str, ...] = (
     "docs/spec/PSI-CONTROL-PLANE-v1.md",
     "docs/spec/PSI-RES-OPS-0001.md",
     "docs/spec/COMPLIANCE-CROSSWALK.md",
-    "docs/WAVE_2_BUILD_GUIDE.md",
+    "docs/architecture/psi-system-overview.md",
 )
 
 AGENTS_MAX_CHARS: int = 5500

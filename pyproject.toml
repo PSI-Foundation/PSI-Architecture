@@ -13,7 +13,26 @@ requires-python = ">=3.12,<3.14"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "Guild Technology Solutions" }]
+keywords = ["psi", "personal-systems-intelligence", "xrd", "dsse", "ai-governance", "schema"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Typing :: Typed",
+]
 dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=8,<9", "jsonschema>=4.21"]
+
+[project.urls]
+Homepage = "https://github.com/PSI-Foundation/PSI-Architecture"
+Source = "https://github.com/PSI-Foundation/PSI-Architecture"
+Issues = "https://github.com/PSI-Foundation/PSI-Architecture/issues"
+"Security Policy" = "https://github.com/PSI-Foundation/PSI-Architecture/security/policy"
+Changelog = "https://github.com/PSI-Foundation/PSI-Architecture/blob/main/packages/gts-psi/CHANGELOG.md"
 
 [tool.setuptools]
 packages = ["gts_psi"]

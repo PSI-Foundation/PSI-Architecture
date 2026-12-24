@@ -71,7 +71,7 @@ class Tier1ASchemasTestSuite(unittest.TestCase):
     def test_05_mask_rejects_forensic_hold_mount_and_superseded_inclusion(self) -> None:
         doc = self._fixture("xrd_context_mask.valid.json")
         doc["filesystem_mounts"][0]["host_path"] = (
-            "/srv/workspace/gts/Hikari/Hikari-Hermes-Pilot"
+            "/workspace/Guild Technology Solutions/Hikari/Hikari-Hermes-Pilot"
         )
         self._assert_rejected("xrd_context_mask.v1.schema.json", doc)
 
@@ -113,7 +113,7 @@ class Tier1ASchemasTestSuite(unittest.TestCase):
         self._assert_rejected("capability_envelope.v1.schema.json", doc)
 
         doc2 = self._fixture("capability_envelope.valid.json")
-        doc2["allowed_write_roots"] = ["/var/lib/gts-ai/worktrees/../secrets"]
+        doc2["allowed_write_roots"] = ["/var/lib/psi/worktrees/../secrets"]
         self._assert_rejected("capability_envelope.v1.schema.json", doc2)
 
     def test_10_envelope_rejects_unpinned_capability_digest(self) -> None:

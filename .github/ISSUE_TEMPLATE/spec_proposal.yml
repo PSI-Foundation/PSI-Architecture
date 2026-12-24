@@ -1,0 +1,49 @@
+# SPDX-FileCopyrightText: 2026 Guild Technology Solutions
+# SPDX-License-Identifier: CC-BY-4.0
+name: Specification proposal
+description: Propose a schema, ADR, or governance change under the Tier 1A / Tier 1B split
+title: "[spec] "
+labels: ["spec"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Code and schemas are Tier 1A (Apache-2.0); specs, ADRs, and notices are
+        Tier 1B (CC-BY-4.0). Link the governing ADR or spec section.
+  - type: input
+    id: area
+    attributes:
+      label: Area
+      description: e.g. `schemas/xrd_context_mask.v1.schema.json`, `docs/spec/...`
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What gap, ambiguity, or failure does this address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: Proposed change, schema diff, or new spec section
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility and migration
+      description: Backward compatibility, `$id` changes, fixture parity impact
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I will update fixtures and the schema bundle parity (21/21) if schemas change
+          required: false
+        - label: I will not modify frozen forensic holds or canonical repos outside the assigned worktree
+          required: true

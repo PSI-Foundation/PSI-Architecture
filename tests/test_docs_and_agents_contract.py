@@ -42,7 +42,7 @@ class Wave1DocsAndAgentsTestSuite(unittest.TestCase):
         self.assertLess(len(text), 5500)
         for hold in vsp.EXCLUDED_FORENSIC_PATHS:
             self.assertIn(hold, text)
-        self.assertIn("docs/WAVE_2_BUILD_GUIDE.md", text)
+        self.assertIn("docs/architecture/psi-system-overview.md", text)
 
     def test_03_control_plane_locks_all_five_wave0_xrd_parameters(self) -> None:
         cp = (REPO_ROOT / "docs/spec/PSI-CONTROL-PLANE-v1.md").read_text(encoding="utf-8")

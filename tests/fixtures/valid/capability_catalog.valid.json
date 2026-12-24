@@ -1,6 +1,6 @@
 {
   "schema_version": "psi.capability_catalog/v1.0",
-  "catalog_id": "gts-ws-01-local-catalog",
+  "catalog_id": "psi-node-01-local-catalog",
   "updated_at_utc": "2026-11-28T07:52:00Z",
   "entries": [
     {
@@ -20,7 +20,7 @@
         "port": 11435,
         "protocol": "http"
       },
-      "notes": "Workstation root NVMe hot LLM tier (/home/operator/.local/share/hikari/models/llm)."
+      "notes": "Workstation root NVMe hot LLM tier (/workspace/.local/share/hikari/models/llm)."
     },
     {
       "entry_id": "kokoro.fastapi.cpu",

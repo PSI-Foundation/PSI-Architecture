@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://gts.example/schemas/steward_learning_rule.v1.schema.json",
+  "$id": "https://guildtechnologysolutions.com/schemas/psi/steward_learning_rule.v1.schema.json",
   "title": "Steward Learning Rule v1",
   "description": "A ratified or staged Steward learning rule derived from an operator-reviewed proposal. Closed schema: no additional properties are permitted.",
   "type": "object",

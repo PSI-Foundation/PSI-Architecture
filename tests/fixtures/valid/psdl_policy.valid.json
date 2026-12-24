@@ -15,7 +15,7 @@
         "*"
       ],
       "resources": [
-        "/srv/workspace/gts/Hikari/Hikari-Hermes-Pilot/**"
+        "/workspace/Guild Technology Solutions/Hikari/Hikari-Hermes-Pilot/**"
       ]
     },
     {
@@ -29,7 +29,7 @@
         "git.commit"
       ],
       "resources": [
-        "/var/lib/gts-ai/worktrees/gts-psi-wave1/**"
+        "/var/lib/psi/worktrees/gts-psi-wave1/**"
       ],
       "conditions": {
         "max_file_bytes": 1048576,

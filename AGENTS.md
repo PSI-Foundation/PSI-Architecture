@@ -10,7 +10,7 @@
 - Enforce **Rule IP-01** (permissive SPDX in-process allowlist only), **Rule IP-02** (zero copyleft linking, vendoring, or submodules), **Rule IP-03** (out-of-process stateless `hikari_handoff.v1` execution for Tier 3 tools), **Rule IP-04** (`bundled_in_gts_release: false` and `default_enabled: false` for Tier 3), and `training_eligible: false` whenever upstream terms restrict derivative training.
 
 ## 3. Storage, Secret & Forensic Hygiene
-- Place all temporary git worktrees, virtual environments, caches, and agent profiles under `/var/lib/gts-ai` rather than `/`. Keep hot local model directories on root NVMe untouched unless explicitly instructed by the operator.
+- Place all temporary git worktrees, virtual environments, caches, and agent profiles under `/var/lib/psi` rather than `/`. Keep hot local model directories on root NVMe untouched unless explicitly instructed by the operator.
 - **Frozen Forensic Holds (`EXCLUDED_FORENSIC_PATHS`):** Never mount, edit, lint, index, or inject templates into `F02`, `F05`, `F07`, `F08`, `native`, or `Hikari-Hermes-Pilot`. Treat historical `CODEX-UNREBASED-HOLD` checkouts as strictly read-only.
 - Never inspect, print, or stage secret files, environment credential files, SSH/GPG keys, or recovery keys. Keep agent memory and skill modifications gated behind explicit manual operator approval.
 
@@ -18,7 +18,7 @@
 - **Turn-1 Read-Only Orientation:** Perform zero file writes on Turn 1; verify repository state, active profile boundaries, and `[UNKNOWN]` blockers first, then pause for operator confirmation.
 - **4-Gate Circuit Breaker:** Validate every slice offline (`DENY_ALL` / `unshare -rn`) with read-only invariants and negative tests across Gate A (syntax/Draft 2020-12 schemas), Gate B (`python3 -B tools/validate_security_profile.py`), Gate C (`python3 -B -m unittest discover -s tests -v`), and conditional Gate D. Trip cleanly after 3 failed retries and record honest `preserved`, `failed`, or `unresolved` status before the Stage 4 Human Merge Gate.
 - **Compliance Claim Guardrail:** Use `aligned with` / `mapped to` for unaudited frameworks, `conformant` / `mechanically verified` only where automated checks pass, and never claim `certified` without an accredited external audit.
-- **Next Wave Reference:** Read `docs/WAVE_2_BUILD_GUIDE.md` on demand when planning Wave 2 Xrd Brain implementation.
+- **Next Wave Reference:** Read `docs/architecture/psi-system-overview.md` on demand when planning Wave 2 Xrd Brain implementation.
 
 ## Shift-Left Protocol (Governed)
 - On operator `shift left`, finish the active task, then emit one `[INFERENCE]` `SHIFT_LEFT_PROPOSAL` targeting the highest-determinism tier: `T4` policy/tool gate > `T3` negative test/schema > `T2` staged `StewardLearningRule` > `T1` skill/prose (net-neutral budget).

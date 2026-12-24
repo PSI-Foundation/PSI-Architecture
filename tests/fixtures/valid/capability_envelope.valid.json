@@ -12,7 +12,7 @@
   "invariants_sha256": "4c6d8e0f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5",
   "mask_id": "mask-psi-wave1-001",
   "allowed_write_roots": [
-    "/var/lib/gts-ai/worktrees/gts-psi-wave1"
+    "/var/lib/psi/worktrees/gts-psi-wave1"
   ],
   "network_egress": {
     "mode": "DENY_ALL",
