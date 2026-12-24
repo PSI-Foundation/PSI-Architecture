@@ -6,74 +6,93 @@ on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   go-contracts:
+    name: Go Contracts
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go/go.mod
-          cache: true
+          cache: false
       - name: go vet
         working-directory: go
+        env:
+          GOWORK: "off"
+          GOPROXY: "off"
+          GOSUMDB: "off"
         run: go vet ./...
       - name: go test
         working-directory: go
+        env:
+          GOWORK: "off"
+          GOPROXY: "off"
+          GOSUMDB: "off"
         run: go test -v ./...
 
   python-schemas:
+    name: Python Schemas & Packaging
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Install test dependencies
-        run: python3 -m pip install -e ".[test]"
-      - name: pytest
-        run: python3 -m pytest -q
+      - name: Install test and build dependencies
+        run: python3 -m pip install --no-cache-dir "pytest>=8,<9" "jsonschema>=4.21" "PyYAML>=6.0" "setuptools>=77,<81"
+      - name: Run pytest suite
+        env:
+          PYTHONPATH: "."
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python3 -B -m py_compile tools/validate_security_profile.py tools/dsse_monotonic_epoch.py
+          python3 -B -m pytest -p no:cacheprovider -q
 
   security-and-reuse:
+    name: Security Profile & FSFE REUSE v3.3
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Install REUSE CLI
-        run: python3 -m pip install "reuse>=6,<7"
+      - name: Install validator and REUSE CLI dependencies
+        run: python3 -m pip install --no-cache-dir "reuse>=6,<7" "jsonschema>=4.21" "PyYAML>=6.0"
       - name: Security/IP profile (fail closed)
-        run: python3 tools/validate_security_profile.py --repo-root . --require-reuse-cli
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python3 -B tools/validate_security_profile.py --repo-root . --require-reuse-cli
       - name: REUSE lint
         run: reuse lint
-      - name: Forbid workstation paths and secrets
-        # The patterns below are static literals; no untrusted workflow input
-        # is interpolated into this run block.
-        run: |
-          set -euo pipefail
-          if grep -RInE --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=dist \
-              '(/home/[^/\s]+|/storage/[^/\s]+|psi-node-01|192\.168\.)' .; then
-            echo "::error::workstation path or host pattern found"
-            exit 1
-          fi
 
   public-hygiene:
+    name: Public Hygiene & Link Audit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Check no build artifacts or source maps leak
+      - name: Check build artifacts, workstation paths, secrets, schema parity, and relative links
         run: |
           set -euo pipefail
           if find . -name '*.map' -not -path './.git/*' | grep -q .; then
@@ -82,7 +101,9 @@ jobs:
           if find . -type d -name node_modules -not -path './.git/*' | grep -q .; then
             echo "::error::node_modules found"; exit 1
           fi
-      - name: Verify schema bundle parity
-        run: |
-          set -euo pipefail
           diff -r schemas gts_psi/schemas
+          if grep -RInE --exclude-dir=.git --exclude=ci.yml               '(/home/[A-Za-z0-9._-]+|/storage/AI|gts-ws-01|GuildNAS|VM103|192\.168\.[0-9]+\.[0-9]+|Guild-Technology-Solutions/gts-psi|GannoK/gts-psi|GannoK/psi-architecture)' .; then
+            echo "::error::workstation path, internal host, or stale org URL found"
+            exit 1
+          fi
+          python3 -B -c 'import re,sys,pathlib; r=pathlib.Path(".").resolve(); bad=[(str(f.relative_to(r)),t) for f in r.rglob("*.md") if ".git" not in f.parts for m in re.finditer(r"!?\[[^\]]*\]\(([^)#?\s]+)", re.sub(r"`{3}.*?`{3}","",f.read_text(),flags=re.S)) for t in [m.group(1).strip("<>")] if t and ":" not in t and not (f.parent/t).resolve().exists()]; print("BROKEN_LINKS:", bad); sys.exit(bool(bad))'
