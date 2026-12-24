@@ -53,8 +53,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Install test and build dependencies
-        run: python3 -m pip install --no-cache-dir "pytest>=8,<9" "jsonschema>=4.21" "PyYAML>=6.0" "setuptools>=77,<81"
+      - name: Install hash-locked test dependencies
+        run: python3 -m pip install --require-hashes --no-deps -r .github/requirements-ci.txt
       - name: Run pytest suite
         env:
           PYTHONPATH: "."
@@ -73,8 +73,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Install validator and REUSE CLI dependencies
-        run: python3 -m pip install --no-cache-dir "reuse>=6,<7" "jsonschema>=4.21" "PyYAML>=6.0"
+      - name: Install hash-locked validator and REUSE CLI dependencies
+        run: python3 -m pip install --require-hashes --no-deps -r .github/requirements-reuse.txt
       - name: Security/IP profile (fail closed)
         env:
           PYTHONDONTWRITEBYTECODE: "1"
