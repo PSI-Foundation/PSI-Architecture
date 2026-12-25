@@ -1,6 +1,6 @@
 # PSI-Architecture (`gts-psi`)
 
-Personal Systems Intelligence — a vendor-neutral, offline-first control plane for memory, planning, tool authority, verification, and audit.
+Personal Systems Intelligence — a vendor-neutral, offline-first control plane for memory, planning, tool authority, verification, and audit. this is simply one implementation of a PSI fail-closed infrastructure and network architecture, yours might be different in some ways, but can still hold compliancy within your own defined PSI. My PSI =/= Your PSI. They can be equal if you want or need it, but fundamentally in principle, they dont have to be, to be fully functional, unless you want to become a federated network and pool resources together. 
 
 PSI-Architecture is the public Tier 1A Open Wire Contract & Governance export of the PSI project. It ships Apache-2.0 schemas, a strict JSON loader, a fail-closed security-profile validator, a native harness descriptor, and the documented four-gate verification circuit. It contains **zero Tier 2 source code**, no secrets, and no workstation-specific paths.
 
@@ -8,7 +8,7 @@ PSI-Architecture is the public Tier 1A Open Wire Contract & Governance export of
 
 ## Why a control plane
 
-A model is not a PSI. Neural weights are stateless, interchangeable cognitive compute; persistent identity, relational memory, planning, tool authority, verification, and audit remain user-owned outside those weights. The control plane therefore owns durable state, explicit capability scopes, and append-only evidence — never prompt text or conversational alignment.
+A model that is quantized or has abliterated weights is not a PSI. Neural weights are stateless, interchangeable cognitive compute; persistent identity, relational memory, planning, tool authority, verification, and audit remain user-owned outside those weights. The control plane therefore owns durable state, explicit capability scopes, and append-only evidence — never prompt text or conversational alignment.
 
 ## Six domains
 
