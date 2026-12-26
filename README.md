@@ -66,20 +66,22 @@ All schemas are Draft 2020-12 JSON Schema documents. Both `schemas/` and `gts_ps
 
 ## Offline quickstart
 
-Prerequisites: Go (toolchain used by `go/`), Python 3.12+, and the FSFE REUSE CLI (`reuse`). The validator's `--require-reuse-cli` flag fails closed when `reuse` is unavailable, so run the last command only in an environment that has it.
+Prerequisites: Go (toolchain used by `go/`), Python 3.12+ with test dependencies (hash-pinned in `.github/requirements/ci-test.txt`), and the FSFE REUSE CLI (`reuse`). The validator's `--require-reuse-cli` flag fails closed when `reuse` is unavailable, so run the last command only in an environment that has it.
 
 ```bash
-cd packages/gts-psi
+# Optional one-time venv bootstrap (hash-verified; requires network once if not pre-cached)
+python3 -m venv /tmp/psi-venv && . /tmp/psi-venv/bin/activate
+python3 -m pip install --no-cache-dir --require-hashes -r .github/requirements/ci-test.txt
 
-# Go contracts and native harness
-go vet ./...
-go test -v ./...
+# Go contracts and native harness (run from repository root; module in go/go.mod)
+go -C go vet ./...
+go -C go test -v ./...
 
 # Python unit and adversarial negative tests (offline)
-python3 -m unittest discover -s tests -v
+python3 -B -m pytest -p no:cacheprovider -q
 
 # Security/IP profile and REUSE enforcement
-python3 tools/validate_security_profile.py --repo-root . --require-reuse-cli
+python3 -B tools/validate_security_profile.py --repo-root . --require-reuse-cli
 reuse lint
 ```
 
@@ -116,13 +118,13 @@ Four CC-BY-4.0 screenshots from the public Hikari UI, arranged 2x2. They illustr
 ## Repository layout
 
 ```
-packages/gts-psi/
+PSI-Architecture/
+  .github/            SHA-pinned CI, CodeQL, Scorecard, and SLSA v1.2 release workflows
   go/                 Go contracts, exit codes, plan digest, policy gate, native harness
   gts_psi/            Python package, bundled schemas, strict JSON loader
   invariants/         Read-only invariant contracts
   schemas/            21 Draft 2020-12 schemas (mirrored byte-exactly in gts_psi/schemas/)
   security/           Security boundaries and machine profile
-  scripts/            Offline audit and Setup C exporter helpers
   tests/              Unit, negative, schema, and docs-contract tests
   tools/              Security-profile validator and DSSE epoch tooling
   docs/               CC-BY-4.0 documentation, ecosystem blueprints, screenshots
