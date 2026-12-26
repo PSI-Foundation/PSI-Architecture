@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 Guild Technology Solutions
+# SPDX-License-Identifier: Apache-2.0
+name: "Schema or Validator Defect"
+description: "Report a JSON Schema Draft 2020-12 validation mismatch, Go contract discrepancy, or REUSE compliance bug."
+title: "[Defect]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: artifact
+    attributes:
+      label: "Affected Schema / Package Path"
+      placeholder: "e.g., schemas/reb_trajectory.v1.schema.json or go/contracts"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: "Minimal Deterministic Reproduction"
+      description: "Provide the minimal input JSON or command demonstrating expected vs. actual fail-closed behavior."
+    validations:
+      required: true

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Guild Technology Solutions
-# SPDX-License-Identifier: CC-BY-4.0
+# SPDX-License-Identifier: Apache-2.0
 blank_issues_enabled: false
 contact_links:
-  - name: Security disclosure
-    url: https://github.com/PSI-Foundation/PSI-Architecture/security/policy
-    about: Report a vulnerability privately per SECURITY.md
+  - name: Security Vulnerability (Private Vulnerability Reporting)
+    url: https://github.com/PSI-Foundation/PSI-Architecture/security/advisories/new
+    about: Report containment, schema, or supply-chain vulnerabilities privately. Do not open public issues for undisclosed vulnerabilities.
