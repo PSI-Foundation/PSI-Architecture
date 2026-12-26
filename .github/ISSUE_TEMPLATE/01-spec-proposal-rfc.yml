@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: 2026 Guild Technology Solutions
+# SPDX-License-Identifier: Apache-2.0
+name: "Specification Proposal / RFC"
+description: "Propose a bounded Tier 1A wire contract, Draft 2020-12 schema revision, or ADR-SEC-0000 boundary update."
+title: "[RFC]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: slot_domain
+    attributes:
+      label: "Affected PSI Control-Plane Slot / Domain"
+      options:
+        - "Slot 1: Initiator / Context Mask"
+        - "Slot 2: Stateless Transport / Handoff Airlock"
+        - "Slot 3: Authoritative Local Policy Enforcer"
+        - "Slot 4: Scoped Capability Executor / Provenance Receipt"
+        - "ADR-SEC-0000 / ADR-IP-0001 Governance & Crosswalk"
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: "Problem Statement & Fail-Closed Invariant"
+      description: "Describe the implementation-independent boundary gap and how the proposed contract fails closed."
+    validations:
+      required: true
+  - type: checkboxes
+    id: hygiene
+    attributes:
+      label: "Tier 1A Purity & Claim-Language Checks"
+      options:
+        - label: "Contains zero copyleft code, zero proprietary Tier 2 coupling, and zero cloud telemetry."
+          required: true
+        - label: "Uses compliant claim language (Aligned With, Mechanically Verified, Implements — never unaccredited Certified)."
+          required: true
