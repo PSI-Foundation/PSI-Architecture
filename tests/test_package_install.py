@@ -103,7 +103,7 @@ class OfflineInstallTest(unittest.TestCase):
             )
             self.assertEqual(run.returncode, 0, run.stderr)
             payload = json.loads(run.stdout)
-            self.assertEqual(payload["version"], "0.1.0")
+            self.assertEqual(payload["version"], "0.2.0b2")
             self.assertTrue(payload["suffix"])
             self.assertTrue(payload["dir"].startswith(str(target)))
             self.assertIn("gts_psi/schemas", payload["dir"])
