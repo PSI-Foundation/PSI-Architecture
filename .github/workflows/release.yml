@@ -1,0 +1,109 @@
+# SPDX-FileCopyrightText: 2026 Guild Technology Solutions
+# SPDX-License-Identifier: Apache-2.0
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions: {}
+
+jobs:
+  build:
+    name: Build Reproducible Tier 1A Distributions
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout tagged release commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install hash-pinned build toolchain
+        run: |
+          python3 -m pip install --no-cache-dir --require-hashes -r .github/requirements/ci-build.txt
+
+      - name: Build sdist and wheel without network build isolation
+        run: |
+          python3 -B -m build --no-isolation --outdir dist
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+          ls -la dist
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: psi-architecture-dist
+          path: dist/
+          retention-days: 7
+
+  attest-and-release:
+    name: SLSA v1.2 Provenance, Sigstore Bundles & GitHub Release
+    needs: [build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download built artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: psi-architecture-dist
+          path: dist
+
+      - name: Generate SLSA v1.2 Build Provenance Attestations (GitHub / Sigstore)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: "dist/*"
+
+      - name: Install Sigstore Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Produce offline-verifiable Sigstore v0.3 bundles (*.sigstore.json)
+        run: |
+          for artifact in dist/*.whl dist/*.tar.gz dist/SHA256SUMS.txt; do
+            [ -f "$artifact" ] || continue
+            cosign sign-blob --yes --bundle "${artifact}.sigstore.json" "$artifact"
+          done
+          ls -la dist
+
+      - name: Publish GitHub Release with signed artifacts and Sigstore bundles
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG_NAME" dist/* \
+            --repo "${{ github.repository }}" \
+            --title "PSI-Architecture $TAG_NAME" \
+            --generate-notes \
+            --verify-tag
+
+  publish-pypi:
+    name: Publish to PyPI via OIDC Trusted Publishing
+    needs: [attest-and-release]
+    if: vars.ENABLE_PYPI_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/psi-architecture
+    permissions:
+      id-token: write
+    steps:
+      - name: Download built artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: psi-architecture-dist
+          path: dist
+
+      - name: Publish wheel and sdist via PyPI Trusted Publisher
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/
+          attestations: true

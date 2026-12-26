@@ -42,6 +42,8 @@ jobs:
           GOPROXY: "off"
           GOSUMDB: "off"
         run: go test -v ./...
+          go test -fuzz=FuzzRebAttemptStrictJSON -fuzztime=5s ./contracts
+          go test -fuzz=FuzzDoctorAndContextMaskJSON -fuzztime=5s ./contracts
 
   python-schemas:
     name: Python Schemas & Packaging
@@ -62,6 +64,7 @@ jobs:
         run: |
           python3 -B -m py_compile tools/validate_security_profile.py tools/dsse_monotonic_epoch.py
           python3 -B -m pytest -p no:cacheprovider -q
+          python3 -B -m py_compile tests/fuzz/fuzz_schemas.py
 
   security-and-reuse:
     name: Security Profile & FSFE REUSE v3.3

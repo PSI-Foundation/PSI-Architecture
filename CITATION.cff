@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 Guild Technology Solutions
+# SPDX-License-Identifier: CC-BY-4.0
+cff-version: 1.2.0
+title: "PSI-Architecture: Personal Systems Intelligence Tier 1A Open Wire Contracts & Security Boundaries"
+message: "If you reference PSI Tier 1A wire schemas, ADR-SEC-0000 containment profiles, or conformance validators, please cite this specification."
+type: software
+authors:
+  - name: "Guild Technology Solutions"
+repository-code: "https://github.com/PSI-Foundation/PSI-Architecture"
+url: "https://github.com/PSI-Foundation"
+license: Apache-2.0
+keywords:
+  - personal-systems-intelligence
+  - agent-containment
+  - json-schema-draft-2020-12
+  - zero-trust
+  - slsa
+  - reuse
