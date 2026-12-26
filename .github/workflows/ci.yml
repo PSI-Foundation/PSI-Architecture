@@ -54,7 +54,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install test and build dependencies
-        run: python3 -m pip install --no-cache-dir --require-hashes --no-deps -r .github/requirements/ci-test.txt
+        run: python3 -m pip install --no-cache-dir --require-hashes -r .github/requirements/ci-test.txt
       - name: Run pytest suite
         env:
           PYTHONPATH: "."
@@ -74,7 +74,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install validator and REUSE CLI dependencies
-        run: python3 -m pip install --no-cache-dir --require-hashes --no-deps -r .github/requirements/ci-reuse.txt
+        run: python3 -m pip install --no-cache-dir --require-hashes -r .github/requirements/ci-reuse.txt
       - name: Security/IP profile (fail closed)
         env:
           PYTHONDONTWRITEBYTECODE: "1"
