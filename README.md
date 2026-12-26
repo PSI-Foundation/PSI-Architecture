@@ -1,5 +1,9 @@
 # PSI-Architecture (`gts-psi`)
 
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18730/badge)](https://www.bestpractices.dev/projects/18730)
+[![CI](https://github.com/PSI-Foundation/PSI-Architecture/actions/workflows/ci.yml/badge.svg)](https://github.com/PSI-Foundation/PSI-Architecture/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/PSI-Foundation/PSI-Architecture/actions/workflows/codeql.yml/badge.svg)](https://github.com/PSI-Foundation/PSI-Architecture/actions/workflows/codeql.yml)
+
 Personal Systems Intelligence — a vendor-neutral, offline-first control plane for memory, planning, tool authority, verification, and audit. this is simply one implementation of a PSI fail-closed infrastructure and network architecture, yours might be different in some ways, but can still hold compliancy within your own defined PSI. My PSI =/= Your PSI. They can be equal if you want or need it, but fundamentally in principle, they dont have to be, to be fully functional, unless you want to become a federated network and pool resources together. 
 
 PSI-Architecture is the public Tier 1A Open Wire Contract & Governance export of the PSI project. It ships Apache-2.0 schemas, a strict JSON loader, a fail-closed security-profile validator, a native harness descriptor, and the documented four-gate verification circuit. It contains **zero Tier 2 source code**, no secrets, and no workstation-specific paths.
