@@ -6,6 +6,22 @@ SPDX-License-Identifier: CC-BY-4.0
 All notable changes to the public PSI-Architecture export are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0-beta.2] — 2026-12-26
+
+### Added
+- Achieved OpenSSF Best Practices Passing badge status (Project `#18730`) and embedded verified status badges in `README.md`.
+- Added CodeQL SAST (`python`, `go`, `actions`), ADR-IP-0001 dependency-review airlock, Go contract fuzz tests, and Atheris Python schema fuzz harness.
+- Added reproducible SLSA v1.2 build provenance and offline-verifiable Sigstore v0.3 bundle (`*.sigstore.json`) release automation in `.github/workflows/release.yml`.
+- Established companion organization governance metadata repository (`PSI-Foundation/.github`) with FSFE REUSE v3.3 compliance.
+
+### Changed
+- Aligned `pyproject.toml` package version to PEP 440 `0.2.0b2` (corresponding to SemVer tag `v0.2.0-beta.2`) and updated development status classifier to Beta.
+- Aligned `.github/PULL_REQUEST_TEMPLATE.md` Gate C checklist with `CONTRIBUTING.md` offline `pytest` and `go test` verification requirements.
+
+### Security
+- Hash-pinned all GitHub Actions CI/build/REUSE pip lockfiles (`--require-hashes`) and bumped `pytest` to `9.2.0` (`GHSA-6w46-j5rx-g56g`), raising `[project.optional-dependencies].test` floor to `pytest>=9.0.3,<10`.
+- Enforced organization-wide 2FA, SHA-pinned GitHub Actions policy, and active branch/tag protection rulesets.
+
 ## [0.1.1] — 2026-12-24
 
 ### Added

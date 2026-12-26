@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gts-psi"
-version = "0.1.0"
+version = "0.2.0b2"
 description = "Tier 1A Apache-2.0 XCP/DSSE schemas, schema loader, and security-profile validator"
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
@@ -15,7 +15,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "Guild Technology Solutions" }]
 keywords = ["psi", "personal-systems-intelligence", "xrd", "dsse", "ai-governance", "schema"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -25,7 +25,7 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
-test = ["pytest>=8,<9", "jsonschema>=4.21", "PyYAML>=6.0"]
+test = ["pytest>=9.0.3,<10", "jsonschema>=4.21", "PyYAML>=6.0"]
 
 [project.urls]
 Homepage = "https://github.com/PSI-Foundation/PSI-Architecture"

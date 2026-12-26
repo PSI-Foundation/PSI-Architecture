@@ -36,7 +36,7 @@ __all__ = [
     "validate_security_profile",
 ]
 
-__version__ = "0.1.0"
+__version__ = "0.2.0b2"
 
 #: Suffixes stripped when resolving a logical schema name to a file.
 _SCHEMA_SUFFIXES: tuple[str, ...] = (".schema.json", ".json")
