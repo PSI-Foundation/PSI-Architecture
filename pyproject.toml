@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Guild Technology Solutions
 # SPDX-License-Identifier: Apache-2.0
 [build-system]
-requires = ["setuptools>=77,<81"]
+requires = ["setuptools>=80.10.3"]
 build-backend = "setuptools.build_meta"
 
 [project]

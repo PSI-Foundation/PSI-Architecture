@@ -47,3 +47,9 @@ path = ["SECURITY.md"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Guild Technology Solutions"
 SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = ["CITATION.cff"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Guild Technology Solutions"
+SPDX-License-Identifier = "CC-BY-4.0"

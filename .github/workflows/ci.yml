@@ -41,7 +41,8 @@ jobs:
           GOWORK: "off"
           GOPROXY: "off"
           GOSUMDB: "off"
-        run: go test -v ./...
+        run: |
+          go test -v ./...
           go test -fuzz=FuzzRebAttemptStrictJSON -fuzztime=5s ./contracts
           go test -fuzz=FuzzDoctorAndContextMaskJSON -fuzztime=5s ./contracts
 
